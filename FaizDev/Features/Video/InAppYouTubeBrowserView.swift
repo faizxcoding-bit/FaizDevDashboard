@@ -1,14 +1,12 @@
 import SwiftUI
 import WebKit
 
-/// In-app WKWebView browser for YouTube and YouTube Music so browsing & playback stay inside FaizDev Dashboard.
-/// Uses the official YouTube web interface directly without scraping, ad-bypassing, or stream extraction.
+/// In-app WKWebView browser for YouTube and YouTube Music inside a Midnight Neon Glass floating chrome.
 public struct InAppYouTubeBrowserView: View {
     public let initialURL: URL
     public let screenTitle: String
 
     @StateObject private var store = InAppBrowserStore()
-    @Environment(\.dismiss) private var dismiss
 
     public init(
         initialURL: URL = URL(string: "https://m.youtube.com")!,
@@ -19,21 +17,31 @@ public struct InAppYouTubeBrowserView: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
             if store.isLoading {
                 ProgressView(value: store.estimatedProgress)
                     .tint(ColorTokens.cyanNeon)
                     .progressViewStyle(.linear)
+                    .padding(.horizontal, 12)
             }
 
             InAppBrowserWebView(initialURL: initialURL, store: store)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(ColorTokens.electricBlue.opacity(0.28), lineWidth: 0.9)
+                )
+                .padding(.horizontal, 8)
 
             browserToolbar
+                .padding(.horizontal, 12)
+                .padding(.bottom, 4)
         }
         .cockpitBackground()
         .navigationTitle(store.pageTitle ?? screenTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 AirPlayRoutePickerView()
@@ -43,54 +51,48 @@ public struct InAppYouTubeBrowserView: View {
     }
 
     private var browserToolbar: some View {
-        HStack(spacing: 18) {
-            Button {
-                store.goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.title3.weight(.semibold))
+        GlassCard(level: .floating, cornerRadius: 18, padding: 10) {
+            HStack(spacing: 18) {
+                Button {
+                    store.goBack()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.body.weight(.semibold))
+                }
+                .disabled(!store.canGoBack)
+
+                Button {
+                    store.goForward()
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.body.weight(.semibold))
+                }
+                .disabled(!store.canGoForward)
+
+                Button {
+                    store.load(url: initialURL)
+                } label: {
+                    Image(systemName: "house.fill")
+                        .font(.body.weight(.semibold))
+                }
+
+                Spacer()
+
+                Text(store.currentHost ?? "youtube.com")
+                    .font(CockpitTypography.microLabel)
+                    .foregroundStyle(ColorTokens.secondaryText)
+                    .lineLimit(1)
+
+                Spacer()
+
+                Button {
+                    store.reload()
+                } label: {
+                    Image(systemName: store.isLoading ? "xmark" : "arrow.clockwise")
+                        .font(.body.weight(.semibold))
+                }
             }
-            .disabled(!store.canGoBack)
-
-            Button {
-                store.goForward()
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.title3.weight(.semibold))
-            }
-            .disabled(!store.canGoForward)
-
-            Button {
-                store.load(url: initialURL)
-            } label: {
-                Image(systemName: "house.fill")
-                    .font(.body.weight(.semibold))
-            }
-
-            Spacer()
-
-            Text(store.currentHost ?? "youtube.com")
-                .font(CockpitTypography.microLabel)
-                .foregroundStyle(ColorTokens.subtleGrey)
-                .lineLimit(1)
-
-            Spacer()
-
-            Button {
-                store.reload()
-            } label: {
-                Image(systemName: store.isLoading ? "xmark" : "arrow.clockwise")
-                    .font(.body.weight(.semibold))
-            }
-        }
-        .foregroundStyle(ColorTokens.cyanNeon)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
-        .background(ColorTokens.midnightNavy.opacity(0.95))
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color.white.opacity(0.1))
-                .frame(height: 0.8)
+            .foregroundStyle(ColorTokens.cyanNeon)
         }
     }
 }
@@ -147,8 +149,8 @@ private struct InAppBrowserWebView: UIViewRepresentable {
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(ColorTokens.midnightNavy)
-        webView.scrollView.backgroundColor = UIColor(ColorTokens.midnightNavy)
+        webView.backgroundColor = UIColor(ColorTokens.midnightBlack)
+        webView.scrollView.backgroundColor = UIColor(ColorTokens.midnightBlack)
 
         context.coordinator.observe(webView)
         store.webView = webView
@@ -192,7 +194,6 @@ private struct InAppBrowserWebView: UIViewRepresentable {
             ]
         }
 
-        // Open target=_blank links inside the same in-app WKWebView rather than leaving the app
         func webView(
             _ webView: WKWebView,
             createWebViewWith configuration: WKWebViewConfiguration,
@@ -205,7 +206,6 @@ private struct InAppBrowserWebView: UIViewRepresentable {
             return nil
         }
 
-        // Keep standard web YouTube navigation inside WKWebView instead of bouncing out to external YouTube app
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
@@ -219,7 +219,6 @@ private struct InAppBrowserWebView: UIViewRepresentable {
             if scheme == "http" || scheme == "https" || scheme == "about" {
                 decisionHandler(.allow)
             } else {
-                // Block universal/deep-link scheme redirects like youtube:// so playback stays inside FaizDev browser
                 decisionHandler(.cancel)
             }
         }

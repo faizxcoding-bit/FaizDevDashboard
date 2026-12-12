@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Dedicated Drive screen combining Speedometer, Source Selector (GPS / OBD-II / Automatic), OBD-II BLE, Trip Monitor, and Compass access.
+/// Dedicated Midnight Neon Glass Drive telemetry & vehicle monitoring screen.
 public struct DriveView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var preferences: UserPreferences
@@ -38,6 +38,7 @@ public struct DriveView: View {
             .cockpitBackground()
             .navigationTitle("Drive")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .sheet(isPresented: $showOBDScanner) {
                 OBD2ScannerSheet(obd2Service: obd2Service)
             }
@@ -45,85 +46,95 @@ public struct DriveView: View {
     }
 
     private var speedSourceCard: some View {
-        GlassCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
+        GlassCard(level: .primary, padding: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Speed Source")
+                    Label("Speed Source", systemImage: "speedometer")
                         .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
+                        .foregroundStyle(ColorTokens.iceWhite)
                     Spacer()
-                    StatusBadge("Active: \(speedManager.activeSource.rawValue)", tone: speedManager.activeSource == .unavailable ? .warning : .optimal)
+                    StatusBadge(
+                        "Active: \(speedManager.activeSource.rawValue)",
+                        tone: speedManager.activeSource == .unavailable ? .neutral : .optimal
+                    )
                 }
 
-                Picker("Speed Source", selection: $preferences.speedSource) {
-                    ForEach(SpeedSourcePreference.allCases) { source in
-                        Text(source.displayName).tag(source)
-                    }
-                }
-                .pickerStyle(.segmented)
+                NeonSegmentedSelector(
+                    options: SpeedSourcePreference.allCases,
+                    selection: $preferences.speedSource,
+                    titleForOption: { $0.displayName }
+                )
 
                 HStack {
-                    Text("Accuracy Threshold: ±\(Int(preferences.gpsAccuracyThresholdMeters))m")
+                    Text("Accuracy Gate: ±\(Int(preferences.gpsAccuracyThresholdMeters))m")
                         .font(CockpitTypography.microLabel)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                     Spacer()
-                    Picker("Unit", selection: $preferences.speedUnit) {
-                        ForEach(SpeedUnit.allCases) { unit in
-                            Text(unit.displayTitle).tag(unit)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 140)
+                    NeonSegmentedSelector(
+                        options: SpeedUnit.allCases,
+                        selection: $preferences.speedUnit,
+                        titleForOption: { $0.displayTitle }
+                    )
+                    .frame(width: 146)
                 }
             }
         }
     }
 
     private var obd2StatusCard: some View {
-        GlassCard(padding: 14) {
+        let isConnected = obd2Service.connectionState.isConnected
+        return GlassCard(
+            level: isConnected ? .neon : .primary,
+            padding: 14,
+            glowColor: isConnected ? ColorTokens.cyanNeon : nil
+        ) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label("OBD-II Telemetry (PID 010D)", systemImage: "cable.connector.horizontal")
                         .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
+                        .foregroundStyle(ColorTokens.iceWhite)
                     Spacer()
                     StatusBadge(
-                        obd2Service.connectionState.isConnected ? "Connected" : "Offline",
-                        tone: obd2Service.connectionState.isConnected ? .optimal : .neutral
+                        isConnected ? "Connected" : "Offline",
+                        tone: isConnected ? .optimal : .neutral
                     )
                 }
 
                 Text(obd2Service.connectionState.displayLabel)
                     .font(CockpitTypography.caption)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(isConnected ? ColorTokens.cyanNeon : ColorTokens.secondaryText)
 
                 if let obdMPS = obd2Service.latestSpeedMPS, obd2Service.isReadingFresh() {
-                    Text("Adapter Speed: \(CockpitFormatter.formatSpeed(metersPerSecond: obdMPS, unit: preferences.speedUnit)) \(preferences.speedUnit.displayTitle)")
-                        .font(CockpitTypography.metricValue)
-                        .foregroundStyle(ColorTokens.cyanNeon)
+                    MetricTile(
+                        title: "Live Adapter Speed",
+                        value: "\(CockpitFormatter.formatSpeed(metersPerSecond: obdMPS, unit: preferences.speedUnit)) \(preferences.speedUnit.displayTitle)",
+                        systemImage: "bolt.horizontal.fill",
+                        accentColor: ColorTokens.cyanNeon
+                    )
                 }
 
-                HStack {
+                HStack(spacing: 12) {
                     Button("Manage BLE OBD-II") {
                         showOBDScanner = true
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ColorTokens.electricBlue)
+                    .buttonStyle(.neonPrimaryCompact)
 
                     Spacer()
 
-                    Toggle("Auto Trip", isOn: $preferences.automaticTripDetection)
-                        .labelsHidden()
-                    Text("Auto Trip")
-                        .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.coolWhite)
+                    Toggle(isOn: $preferences.automaticTripDetection) {
+                        Text("Auto Trip")
+                            .font(CockpitTypography.caption.weight(.semibold))
+                            .foregroundStyle(ColorTokens.iceWhite)
+                    }
+                    .tint(ColorTokens.electricBlue)
+                    .fixedSize()
                 }
             }
         }
     }
 
     private var navigationLinksCard: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .secondary, padding: 14) {
             VStack(spacing: 10) {
                 NavigationLink {
                     TripHistoryView(tripManager: tripManager, preferences: preferences)
@@ -131,15 +142,15 @@ public struct DriveView: View {
                     HStack {
                         Label("Trip History (\(tripManager.tripHistory.count))", systemImage: "clock.arrow.circlepath")
                             .font(CockpitTypography.cardTitle)
-                            .foregroundStyle(ColorTokens.coolWhite)
+                            .foregroundStyle(ColorTokens.iceWhite)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                            .foregroundStyle(ColorTokens.cyanNeon)
                     }
                     .padding(.vertical, 4)
                 }
 
-                Divider().overlay(Color.white.opacity(0.08))
+                Divider().overlay(ColorTokens.electricBlue.opacity(0.2))
 
                 NavigationLink {
                     CompassView()
@@ -147,10 +158,10 @@ public struct DriveView: View {
                     HStack {
                         Label("Precision Compass (\(compassManager.cardinalDirection))", systemImage: "safari.fill")
                             .font(CockpitTypography.cardTitle)
-                            .foregroundStyle(ColorTokens.coolWhite)
+                            .foregroundStyle(ColorTokens.iceWhite)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                            .foregroundStyle(ColorTokens.cyanNeon)
                     }
                     .padding(.vertical, 4)
                 }

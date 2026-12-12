@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Complete Settings screen covering General, Driving, Weather, Media, FaizDev Video, Appearance, and Data.
+/// Midnight Neon Glass grouped settings screen preserving all preferences, permissions, and data controls.
 public struct SettingsView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var preferences: UserPreferences
@@ -18,19 +18,23 @@ public struct SettingsView: View {
 
     public var body: some View {
         NavigationStack {
-            Form {
-                generalSection
-                drivingSection
-                weatherSection
-                mediaSection
-                videoSection
-                appearanceSection
-                dataSection
+            ScrollView {
+                VStack(spacing: 14) {
+                    generalSection
+                    drivingSection
+                    weatherSection
+                    mediaSection
+                    videoSection
+                    appearanceSection
+                    dataSection
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
-            .scrollContentBackground(.hidden)
             .cockpitBackground()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .onAppear {
                 permissionManager.refreshNonAsyncPermissions()
             }
@@ -58,157 +62,249 @@ public struct SettingsView: View {
     }
 
     private var generalSection: some View {
-        Section("General & Permissions") {
-            Picker("Speed Unit", selection: $preferences.speedUnit) {
-                ForEach(SpeedUnit.allCases) { unit in
-                    Text(unit.displayTitle).tag(unit)
-                }
-            }
-            Picker("Clock Format", selection: $preferences.clockFormat) {
-                ForEach(ClockFormatPreference.allCases) { format in
-                    Text(format.displayName).tag(format)
-                }
-            }
-            permissionRow("Location", status: permissionManager.locationState.rawValue)
-            permissionRow("Bluetooth", status: permissionManager.bluetoothState.rawValue)
-            permissionRow("Motion", status: permissionManager.motionState.rawValue)
-            permissionRow("Notifications", status: permissionManager.notificationState.rawValue)
+        VStack(spacing: 8) {
+            CockpitSectionHeader("General & Permissions", systemImage: "gearshape.fill")
+            GlassCard(level: .primary, padding: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    settingLabel("Speed Unit")
+                    NeonSegmentedSelector(
+                        options: SpeedUnit.allCases,
+                        selection: $preferences.speedUnit,
+                        titleForOption: { $0.displayTitle }
+                    )
 
-            Button("Open iOS App Settings") {
-                permissionManager.openSystemSettings()
+                    settingLabel("Clock Format")
+                    NeonSegmentedSelector(
+                        options: ClockFormatPreference.allCases,
+                        selection: $preferences.clockFormat,
+                        titleForOption: { $0.displayName }
+                    )
+
+                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
+
+                    permissionRow("Location", status: permissionManager.locationState.rawValue)
+                    permissionRow("Bluetooth", status: permissionManager.bluetoothState.rawValue)
+                    permissionRow("Motion", status: permissionManager.motionState.rawValue)
+                    permissionRow("Notifications", status: permissionManager.notificationState.rawValue)
+
+                    Button("Open iOS App Settings") {
+                        permissionManager.openSystemSettings()
+                    }
+                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.neonSecondaryCompact)
+                }
             }
-            .foregroundStyle(ColorTokens.cyanNeon)
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
     }
 
     private var drivingSection: some View {
-        Section("Driving & Telemetry") {
-            Picker("Speed Source", selection: $preferences.speedSource) {
-                ForEach(SpeedSourcePreference.allCases) { source in
-                    Text(source.displayName).tag(source)
+        VStack(spacing: 8) {
+            CockpitSectionHeader("Driving & Telemetry", systemImage: "car.fill")
+            GlassCard(level: .primary, padding: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    settingLabel("Speed Source")
+                    NeonSegmentedSelector(
+                        options: SpeedSourcePreference.allCases,
+                        selection: $preferences.speedSource,
+                        titleForOption: { $0.displayName }
+                    )
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("GPS Accuracy Threshold")
+                                .font(CockpitTypography.body)
+                                .foregroundStyle(ColorTokens.iceWhite)
+                            Spacer()
+                            Text("±\(Int(preferences.gpsAccuracyThresholdMeters))m")
+                                .font(CockpitTypography.caption.weight(.bold))
+                                .foregroundStyle(ColorTokens.cyanNeon)
+                        }
+                        Slider(value: $preferences.gpsAccuracyThresholdMeters, in: 10...50, step: 5)
+                            .tint(ColorTokens.cyanNeon)
+                    }
+
+                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
+
+                    styledToggle("Automatic Trip Detection", isOn: $preferences.automaticTripDetection)
+                    styledToggle("Background Location During Trips", isOn: $preferences.backgroundLocationEnabled)
+                    styledToggle("Trip Live Activities", isOn: $preferences.liveActivitiesEnabled)
                 }
             }
-
-            VStack(alignment: .leading) {
-                HStack {
-                    Text("GPS Accuracy Threshold")
-                    Spacer()
-                    Text("±\(Int(preferences.gpsAccuracyThresholdMeters))m")
-                        .foregroundStyle(ColorTokens.cyanNeon)
-                }
-                Slider(value: $preferences.gpsAccuracyThresholdMeters, in: 10...50, step: 5)
-                    .tint(ColorTokens.cyanNeon)
-            }
-
-            Toggle("Automatic Trip Detection", isOn: $preferences.automaticTripDetection)
-            Toggle("Background Location During Trips", isOn: $preferences.backgroundLocationEnabled)
-            Toggle("Trip Live Activities", isOn: $preferences.liveActivitiesEnabled)
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
     }
 
     private var weatherSection: some View {
-        Section("Weather") {
-            Toggle("Use Automatic GPS Location", isOn: $preferences.weatherUseCurrentLocation)
-            HStack {
-                Text("Saved Locations")
-                Spacer()
-                Text("\(weatherManager.savedLocations.count)")
-                    .foregroundStyle(ColorTokens.subtleGrey)
+        VStack(spacing: 8) {
+            CockpitSectionHeader("Weather", systemImage: "cloud.sun.fill")
+            GlassCard(level: .primary, padding: 14) {
+                VStack(spacing: 10) {
+                    styledToggle("Use Automatic GPS Location", isOn: $preferences.weatherUseCurrentLocation)
+                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
+                    keyValueRow("Saved Locations", value: "\(weatherManager.savedLocations.count)")
+                }
             }
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
     }
 
     private var mediaSection: some View {
-        Section("Media") {
-            Picker("Preferred Service", selection: $preferences.preferredMediaService) {
-                ForEach(MediaServiceType.allCases) { service in
-                    Text(service.displayName).tag(service)
+        VStack(spacing: 8) {
+            CockpitSectionHeader("Media", systemImage: "music.note.list")
+            GlassCard(level: .primary, padding: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    settingLabel("Preferred Service")
+                    NeonSegmentedSelector(
+                        options: MediaServiceType.allCases,
+                        selection: $preferences.preferredMediaService,
+                        titleForOption: { $0.displayName }
+                    )
+                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
+                    HStack {
+                        Text("Spotify SDK Client ID")
+                            .font(CockpitTypography.body)
+                            .foregroundStyle(ColorTokens.iceWhite)
+                        Spacer()
+                        StatusBadge(
+                            APIConfiguration.isSpotifyAppRemoteConfigured ? "Configured" : "Not Configured",
+                            tone: APIConfiguration.isSpotifyAppRemoteConfigured ? .optimal : .neutral
+                        )
+                    }
                 }
             }
-            HStack {
-                Text("Spotify SDK Client ID")
-                Spacer()
-                Text(APIConfiguration.isSpotifyAppRemoteConfigured ? "Configured" : "Not Configured")
-                    .foregroundStyle(APIConfiguration.isSpotifyAppRemoteConfigured ? ColorTokens.statusOptimal : ColorTokens.subtleGrey)
-            }
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
     }
 
     private var videoSection: some View {
-        Section("FaizDev Video") {
-            HStack {
-                Text("YouTube Data API v3")
-                Spacer()
-                Text(APIConfiguration.youtubeConfigurationSummary)
-                    .foregroundStyle(APIConfiguration.isYouTubeConfigured ? ColorTokens.statusOptimal : ColorTokens.statusWarning)
-            }
-            NavigationLink("Video Settings & History") {
-                VideoSettingsView()
+        VStack(spacing: 8) {
+            CockpitSectionHeader("FaizDev Video", systemImage: "play.tv.fill")
+            GlassCard(level: .primary, padding: 14) {
+                VStack(spacing: 12) {
+                    HStack {
+                        Text("YouTube Data API v3")
+                            .font(CockpitTypography.body)
+                            .foregroundStyle(ColorTokens.iceWhite)
+                        Spacer()
+                        StatusBadge(
+                            APIConfiguration.youtubeConfigurationSummary,
+                            tone: APIConfiguration.isYouTubeConfigured ? .optimal : .warning
+                        )
+                    }
+
+                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
+
+                    NavigationLink {
+                        VideoSettingsView()
+                    } label: {
+                        HStack {
+                            Label("Video Settings & History", systemImage: "slider.horizontal.3")
+                                .font(CockpitTypography.cardTitle)
+                                .foregroundStyle(ColorTokens.iceWhite)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(ColorTokens.cyanNeon)
+                        }
+                    }
+                }
             }
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
     }
 
     private var appearanceSection: some View {
-        Section("Appearance — Midnight Blue") {
-            HStack {
-                Text("Theme")
-                Spacer()
-                Text("Midnight Blue")
-                    .foregroundStyle(ColorTokens.cyanNeon)
-            }
-            Picker("Neon Glow Intensity", selection: $preferences.neonIntensity) {
-                ForEach(NeonIntensity.allCases) { intensity in
-                    Text(intensity.displayName).tag(intensity)
-                }
-            }
-            Picker("Dashboard Layout", selection: $preferences.dashboardLayout) {
-                ForEach(DashboardLayoutPreference.allCases) { layout in
-                    Text(layout.displayName).tag(layout)
+        VStack(spacing: 8) {
+            CockpitSectionHeader("Appearance — Midnight Neon Glass", systemImage: "sparkles")
+            GlassCard(level: .neon, padding: 14, glowColor: ColorTokens.electricBlue) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Theme")
+                            .font(CockpitTypography.body)
+                            .foregroundStyle(ColorTokens.iceWhite)
+                        Spacer()
+                        StatusBadge("Midnight Neon Glass", tone: .accent)
+                    }
+
+                    settingLabel("Neon Glow Intensity")
+                    NeonSegmentedSelector(
+                        options: NeonIntensity.allCases,
+                        selection: $preferences.neonIntensity,
+                        titleForOption: { $0.displayName }
+                    )
+
+                    settingLabel("Dashboard Layout")
+                    NeonSegmentedSelector(
+                        options: DashboardLayoutPreference.allCases,
+                        selection: $preferences.dashboardLayout,
+                        titleForOption: { $0.displayName }
+                    )
                 }
             }
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
     }
 
     private var dataSection: some View {
-        Section("Local Storage & Data") {
-            HStack {
-                Text("Saved Trips")
-                Spacer()
-                Text("\(tripManager.tripHistory.count)")
-                    .foregroundStyle(ColorTokens.subtleGrey)
-            }
-            HStack {
-                Text("Watch History / Playlists")
-                Spacer()
-                Text("\(videoHistoryManager.watchHistory.count) / \(playlistManager.playlists.count)")
-                    .foregroundStyle(ColorTokens.subtleGrey)
-            }
-            Button("Clear Trip History", role: .destructive) {
-                confirmClearTrips = true
-            }
-            Button("Reset Preferences", role: .destructive) {
-                confirmResetPreferences = true
-            }
-            Button("Reset All Application Data", role: .destructive) {
-                confirmResetAll = true
+        VStack(spacing: 8) {
+            CockpitSectionHeader("Local Storage & Data", systemImage: "internaldrive.fill")
+            GlassCard(level: .secondary, padding: 14) {
+                VStack(spacing: 10) {
+                    keyValueRow("Saved Trips", value: "\(tripManager.tripHistory.count)")
+                    keyValueRow("Watch History / Playlists", value: "\(videoHistoryManager.watchHistory.count) / \(playlistManager.playlists.count)")
+
+                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
+
+                    Button("Clear Trip History", role: .destructive) {
+                        confirmClearTrips = true
+                    }
+                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.neonDestructiveCompact)
+
+                    Button("Reset Preferences", role: .destructive) {
+                        confirmResetPreferences = true
+                    }
+                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.neonDestructiveCompact)
+
+                    Button("Reset All Application Data", role: .destructive) {
+                        confirmResetAll = true
+                    }
+                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.neonDestructiveCompact)
+                }
             }
         }
-        .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
+    }
+
+    private func settingLabel(_ title: String) -> some View {
+        Text(title)
+            .font(CockpitTypography.caption)
+            .foregroundStyle(ColorTokens.secondaryText)
+    }
+
+    private func styledToggle(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Text(title)
+                .font(CockpitTypography.body)
+                .foregroundStyle(ColorTokens.iceWhite)
+        }
+        .tint(ColorTokens.electricBlue)
+    }
+
+    private func keyValueRow(_ title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .font(CockpitTypography.body)
+                .foregroundStyle(ColorTokens.iceWhite)
+            Spacer()
+            Text(value)
+                .font(CockpitTypography.caption.weight(.bold))
+                .foregroundStyle(ColorTokens.cyanNeon)
+        }
     }
 
     private func permissionRow(_ title: String, status: String) -> some View {
         HStack {
             Text(title)
+                .font(CockpitTypography.body)
+                .foregroundStyle(ColorTokens.iceWhite)
             Spacer()
-            Text(status)
-                .font(CockpitTypography.caption)
-                .foregroundStyle(status.contains("Authorized") ? ColorTokens.statusOptimal : ColorTokens.subtleGrey)
+            StatusBadge(status, tone: status.contains("Authorized") ? .optimal : .neutral)
         }
     }
 }

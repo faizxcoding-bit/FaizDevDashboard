@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TG000000000000000000009E"
+               BlueprintIdentifier = "TG00000000000000000000A0"
                BuildableName = "FaizDev.app"
                BlueprintName = "FaizDev"
                ReferencedContainer = "container:FaizDevDashboard.xcodeproj">
@@ -32,7 +32,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TG00000000000000000000A0"
+               BlueprintIdentifier = "TG00000000000000000000A2"
                BuildableName = "FaizDevTests.xctest"
                BlueprintName = "FaizDevTests"
                ReferencedContainer = "container:FaizDevDashboard.xcodeproj">
@@ -42,7 +42,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TG00000000000000000000A1"
+               BlueprintIdentifier = "TG00000000000000000000A3"
                BuildableName = "FaizDevIntegrationTests.xctest"
                BlueprintName = "FaizDevIntegrationTests"
                ReferencedContainer = "container:FaizDevDashboard.xcodeproj">
@@ -64,7 +64,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "TG000000000000000000009E"
+            BlueprintIdentifier = "TG00000000000000000000A0"
             BuildableName = "FaizDev.app"
             BlueprintName = "FaizDev"
             ReferencedContainer = "container:FaizDevDashboard.xcodeproj">

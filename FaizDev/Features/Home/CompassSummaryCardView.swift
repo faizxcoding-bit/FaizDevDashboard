@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reusable Compass summary card driven by real CoreLocation/CoreMotion heading sensors.
+/// Premium circular glass compass instrument driven by real CoreLocation/CoreMotion heading sensors.
 public struct CompassSummaryCardView: View {
     @ObservedObject var compassManager: CompassManager
     let compact: Bool
@@ -14,40 +14,52 @@ public struct CompassSummaryCardView: View {
 
     public var body: some View {
         Button(action: onTap) {
-            GlassCard(cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
+            GlassCard(level: .primary, cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
                 HStack(spacing: compact ? 10 : 12) {
                     ZStack {
                         Circle()
-                            .strokeBorder(ColorTokens.cyanNeon.opacity(0.35), lineWidth: 2)
-                            .frame(width: compact ? 38 : 48, height: compact ? 38 : 48)
+                            .fill(ColorTokens.midnightBlack.opacity(0.6))
+                            .frame(width: compact ? 42 : 50, height: compact ? 42 : 50)
+                        Circle()
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [ColorTokens.cyanNeon.opacity(0.65), ColorTokens.electricBlue.opacity(0.35)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1.5
+                            )
+                            .frame(width: compact ? 42 : 50, height: compact ? 42 : 50)
                         Image(systemName: "location.north.fill")
                             .font(compact ? .body : .title3)
                             .foregroundStyle(compassManager.headingDegrees == nil ? ColorTokens.mutedSlate : ColorTokens.cyanNeon)
+                            .shadow(color: compassManager.headingDegrees == nil ? .clear : ColorTokens.electricBlue.opacity(0.7), radius: 5)
                             .rotationEffect(.degrees(compassManager.headingDegrees ?? 0))
                             .animation(.easeOut(duration: 0.25), value: compassManager.headingDegrees)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Compass")
-                            .font(CockpitTypography.microLabel)
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                        Text("COMPASS")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .tracking(0.8)
+                            .foregroundStyle(ColorTokens.secondaryText)
                         if let degrees = compassManager.headingDegrees {
                             Text("\(compassManager.cardinalDirection) • \(Int(degrees.rounded()))°")
                                 .font(compact ? .headline.weight(.bold).monospacedDigit() : CockpitTypography.metricValue)
-                                .foregroundStyle(ColorTokens.coolWhite)
+                                .foregroundStyle(ColorTokens.iceWhite)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         } else {
                             Text(compassLabel)
                                 .font(CockpitTypography.caption)
-                                .foregroundStyle(ColorTokens.subtleGrey)
+                                .foregroundStyle(ColorTokens.secondaryText)
                                 .lineLimit(1)
                         }
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 }
                 .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .leading)
             }

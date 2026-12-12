@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Official YouTube Data API v3 search view with pagination, search history, and error/quota states.
+/// Midnight Neon Glass YouTube Data API v3 search view with pagination and search history.
 public struct YouTubeSearchView: View {
     @EnvironmentObject private var youtubeService: YouTubeService
     @EnvironmentObject private var videoHistoryManager: VideoHistoryManager
@@ -60,8 +60,7 @@ public struct YouTubeSearchView: View {
                                 Text("Load More Results")
                             }
                         }
-                        .buttonStyle(.bordered)
-                        .tint(ColorTokens.cyanNeon)
+                        .buttonStyle(.neonSecondary)
                     }
                 }
             }
@@ -70,6 +69,7 @@ public struct YouTubeSearchView: View {
         .cockpitBackground()
         .navigationTitle("Search YouTube")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
             if !query.isEmpty && !hasSearched {
                 await executeSearch(reset: true)
@@ -84,45 +84,54 @@ public struct YouTubeSearchView: View {
     }
 
     private var searchBar: some View {
-        GlassCard(padding: 10) {
+        GlassCard(level: .primary, padding: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(ColorTokens.cyanNeon)
-                TextField("Search YouTube videos...", text: $query)
-                    .foregroundStyle(ColorTokens.coolWhite)
-                    .submitLabel(.search)
-                    .onSubmit {
-                        Task { await executeSearch(reset: true) }
-                    }
-                if !query.isEmpty {
-                    Button {
-                        query = ""
-                        hasSearched = false
-                        results = []
-                        errorMessage = nil
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(ColorTokens.cyanNeon)
+                    TextField("Search YouTube videos...", text: $query)
+                        .foregroundStyle(ColorTokens.iceWhite)
+                        .submitLabel(.search)
+                        .onSubmit {
+                            Task { await executeSearch(reset: true) }
+                        }
+                    if !query.isEmpty {
+                        Button {
+                            query = ""
+                            hasSearched = false
+                            results = []
+                            errorMessage = nil
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(ColorTokens.secondaryText)
+                        }
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(ColorTokens.midnightBlack.opacity(0.65))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(ColorTokens.electricBlue.opacity(0.28), lineWidth: 0.9)
+                )
+
                 Button("Search") {
                     Task { await executeSearch(reset: true) }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(ColorTokens.electricBlue)
+                .buttonStyle(.neonPrimaryCompact)
                 .disabled(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
     }
 
     private var searchHistorySection: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .primary, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Recent Searches")
-                        .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
-                    Spacer()
+                    CockpitSectionHeader("Recent Searches", systemImage: "clock.arrow.circlepath")
                     Button("Clear") {
                         confirmClearSearch = true
                     }
@@ -140,7 +149,7 @@ public struct YouTubeSearchView: View {
                                 Image(systemName: "clock.arrow.circlepath")
                                     .foregroundStyle(ColorTokens.cyanNeon)
                                 Text(entry.query)
-                                    .foregroundStyle(ColorTokens.coolWhite)
+                                    .foregroundStyle(ColorTokens.iceWhite)
                                 Spacer()
                             }
                         }
@@ -151,7 +160,7 @@ public struct YouTubeSearchView: View {
                         } label: {
                             Image(systemName: "trash")
                                 .font(.caption)
-                                .foregroundStyle(ColorTokens.subtleGrey)
+                                .foregroundStyle(ColorTokens.secondaryText)
                         }
                     }
                     .padding(.vertical, 4)

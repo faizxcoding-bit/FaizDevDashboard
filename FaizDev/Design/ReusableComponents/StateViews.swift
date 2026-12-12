@@ -8,16 +8,18 @@ public struct LoadingStateView: View {
     }
 
     public var body: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-                .tint(ColorTokens.cyanNeon)
-                .scaleEffect(1.1)
-            Text(message)
-                .font(CockpitTypography.caption)
-                .foregroundStyle(ColorTokens.subtleGrey)
+        GlassCard(level: .secondary) {
+            VStack(spacing: 12) {
+                ProgressView()
+                    .tint(ColorTokens.cyanNeon)
+                    .scaleEffect(1.1)
+                Text(message)
+                    .font(CockpitTypography.caption)
+                    .foregroundStyle(ColorTokens.secondaryText)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
         }
-        .frame(maxWidth: .infinity)
-        .padding(24)
     }
 }
 
@@ -43,23 +45,22 @@ public struct EmptyStateView: View {
     }
 
     public var body: some View {
-        GlassCard {
+        GlassCard(level: .primary) {
             VStack(spacing: 12) {
                 Image(systemName: systemImage)
                     .font(.system(size: 34, weight: .medium))
                     .foregroundStyle(ColorTokens.cyanNeon)
                 Text(title)
                     .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
                     .multilineTextAlignment(.center)
                 Text(message)
                     .font(CockpitTypography.caption)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
                     .multilineTextAlignment(.center)
                 if let actionTitle, let action {
                     Button(actionTitle, action: action)
-                        .buttonStyle(.borderedProminent)
-                        .tint(ColorTokens.electricBlue)
+                        .buttonStyle(.neonPrimary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -87,23 +88,22 @@ public struct ErrorStateView: View {
     }
 
     public var body: some View {
-        GlassCard(glowColor: ColorTokens.statusWarning.opacity(0.4)) {
+        GlassCard(level: .secondary) {
             VStack(spacing: 12) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 30))
                     .foregroundStyle(ColorTokens.statusWarning)
                 Text(title)
                     .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
                     .multilineTextAlignment(.center)
                 Text(message)
                     .font(CockpitTypography.caption)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
                     .multilineTextAlignment(.center)
                 if let retryTitle, let retryAction {
                     Button(retryTitle, action: retryAction)
-                        .buttonStyle(.bordered)
-                        .tint(ColorTokens.cyanNeon)
+                        .buttonStyle(.neonSecondary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -131,21 +131,20 @@ public struct PermissionDeniedView: View {
     }
 
     public var body: some View {
-        GlassCard(glowColor: ColorTokens.statusWarning.opacity(0.35)) {
+        GlassCard(level: .secondary) {
             VStack(spacing: 12) {
                 Image(systemName: systemImage)
                     .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(ColorTokens.statusWarning)
                 Text(title)
                     .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
                 Text(message)
                     .font(CockpitTypography.caption)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
                     .multilineTextAlignment(.center)
                 Button("Open iOS Settings", action: openSettingsAction)
-                    .buttonStyle(.borderedProminent)
-                    .tint(ColorTokens.electricBlue)
+                    .buttonStyle(.neonPrimary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)

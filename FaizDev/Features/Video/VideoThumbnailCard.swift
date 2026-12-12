@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Clean thumbnail card for YouTube video items (featured, search results, watch history, playlists).
+/// Premium Midnight Neon Glass thumbnail card for FaizDev Video items.
 public struct VideoThumbnailCard: View {
     let video: YouTubeVideoItem
     let onSelect: () -> Void
@@ -12,7 +12,7 @@ public struct VideoThumbnailCard: View {
 
     public var body: some View {
         Button(action: onSelect) {
-            GlassCard(cornerRadius: MidnightTheme.cornerRadiusMedium, padding: 10) {
+            GlassCard(level: .secondary, cornerRadius: MidnightTheme.cornerRadiusMedium, padding: 10) {
                 HStack(spacing: 12) {
                     ZStack(alignment: .bottomTrailing) {
                         AsyncImage(url: video.thumbnailURL) { phase in
@@ -32,17 +32,21 @@ public struct VideoThumbnailCard: View {
                                 thumbnailPlaceholder
                             }
                         }
-                        .frame(width: 132, height: 76)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .frame(width: 138, height: 78)
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .strokeBorder(ColorTokens.electricBlue.opacity(0.30), lineWidth: 0.8)
+                        )
 
                         if let duration = video.durationFormatted {
                             Text(duration)
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 5)
+                                .foregroundStyle(ColorTokens.iceWhite)
+                                .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
-                                .background(Color.black.opacity(0.78))
-                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                                .background(ColorTokens.midnightBlack.opacity(0.84))
+                                .clipShape(RoundedRectangle(cornerRadius: 5))
                                 .padding(4)
                         }
                     }
@@ -50,7 +54,7 @@ public struct VideoThumbnailCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(video.title)
                             .font(CockpitTypography.cardTitle)
-                            .foregroundStyle(ColorTokens.coolWhite)
+                            .foregroundStyle(ColorTokens.iceWhite)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
 
@@ -62,7 +66,7 @@ public struct VideoThumbnailCard: View {
                         if let published = video.publishedAt {
                             Text(published.formatted(date: .abbreviated, time: .omitted))
                                 .font(CockpitTypography.microLabel)
-                                .foregroundStyle(ColorTokens.subtleGrey)
+                                .foregroundStyle(ColorTokens.secondaryText)
                         }
 
                         if !video.isEmbeddable {
@@ -78,11 +82,11 @@ public struct VideoThumbnailCard: View {
 
     private var thumbnailPlaceholder: some View {
         Rectangle()
-            .fill(ColorTokens.surfaceNavy)
+            .fill(ColorTokens.deepBlue)
             .overlay(
                 Image(systemName: "play.rectangle.fill")
                     .font(.title2)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
             )
     }
 }

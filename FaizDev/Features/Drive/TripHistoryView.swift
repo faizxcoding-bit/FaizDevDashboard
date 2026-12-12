@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Persisted Trip History browser with individual delete and confirmed clear-all actions.
+/// Midnight Neon Glass Trip History browser with individual delete and confirmed clear-all actions.
 public struct TripHistoryView: View {
     @ObservedObject var tripManager: TripManager
     @ObservedObject var preferences: UserPreferences
@@ -25,21 +25,21 @@ public struct TripHistoryView: View {
             } else {
                 List {
                     ForEach(tripManager.tripHistory, id: \.id) { trip in
-                        GlassCard(padding: 12) {
-                            VStack(alignment: .leading, spacing: 8) {
+                        GlassCard(level: .primary, cornerRadius: MidnightTheme.cornerRadiusMedium, padding: 14) {
+                            VStack(alignment: .leading, spacing: 10) {
                                 HStack {
                                     Text(trip.startDate.formatted(date: .abbreviated, time: .shortened))
                                         .font(CockpitTypography.cardTitle)
-                                        .foregroundStyle(ColorTokens.coolWhite)
+                                        .foregroundStyle(ColorTokens.iceWhite)
                                     Spacer()
                                     StatusBadge(trip.trackingMode, tone: .accent)
                                 }
 
-                                HStack(spacing: 14) {
-                                    labelStat(title: "Dist", value: CockpitFormatter.formatDistance(meters: trip.distanceMeters, unit: preferences.speedUnit))
-                                    labelStat(title: "Time", value: CockpitFormatter.formatDuration(trip.durationSeconds))
-                                    labelStat(title: "Avg", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: trip.averageSpeedMPS, unit: preferences.speedUnit)) \(preferences.speedUnit.displayTitle)")
-                                    labelStat(title: "Max", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: trip.maxSpeedMPS, unit: preferences.speedUnit)) \(preferences.speedUnit.displayTitle)")
+                                HStack(spacing: 12) {
+                                    labelStat(title: "DIST", value: CockpitFormatter.formatDistance(meters: trip.distanceMeters, unit: preferences.speedUnit))
+                                    labelStat(title: "TIME", value: CockpitFormatter.formatDuration(trip.durationSeconds))
+                                    labelStat(title: "AVG", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: trip.averageSpeedMPS, unit: preferences.speedUnit)) \(preferences.speedUnit.displayTitle)")
+                                    labelStat(title: "MAX", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: trip.maxSpeedMPS, unit: preferences.speedUnit)) \(preferences.speedUnit.displayTitle)")
                                 }
                             }
                         }
@@ -60,6 +60,7 @@ public struct TripHistoryView: View {
         }
         .cockpitBackground()
         .navigationTitle("Trip History")
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             if !tripManager.tripHistory.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -83,11 +84,13 @@ public struct TripHistoryView: View {
     private func labelStat(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(CockpitTypography.microLabel)
-                .foregroundStyle(ColorTokens.subtleGrey)
+                .font(.system(size: 9, weight: .bold, design: .rounded))
+                .tracking(0.6)
+                .foregroundStyle(ColorTokens.secondaryText)
             Text(value)
-                .font(CockpitTypography.caption)
-                .foregroundStyle(ColorTokens.coolWhite)
+                .font(CockpitTypography.caption.weight(.bold))
+                .foregroundStyle(ColorTokens.iceWhite)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

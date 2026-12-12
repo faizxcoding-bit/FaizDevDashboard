@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reusable Weather summary card for the Home dashboard; tapping opens the full Weather tab.
+/// Midnight Neon Glass Weather summary card; tapping opens the full Weather tab.
 public struct WeatherSummaryCardView: View {
     @ObservedObject var weatherManager: WeatherServiceManager
     @ObservedObject var preferences: UserPreferences
@@ -21,10 +21,10 @@ public struct WeatherSummaryCardView: View {
 
     public var body: some View {
         Button(action: onTap) {
-            GlassCard(cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
+            GlassCard(level: .primary, cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
                 switch weatherManager.loadState {
                 case .loaded(let bundle):
-                    VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+                    VStack(alignment: .leading, spacing: compact ? 5 : 10) {
                         HStack {
                             Label(bundle.location.name, systemImage: bundle.location.isCurrentLocation ? "location.fill" : "mappin.and.ellipse")
                                 .font(CockpitTypography.microLabel)
@@ -33,51 +33,40 @@ public struct WeatherSummaryCardView: View {
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(ColorTokens.subtleGrey)
+                                .foregroundStyle(ColorTokens.secondaryText)
                         }
 
                         HStack(spacing: 8) {
                             Image(systemName: bundle.current.symbolName)
-                                .font(.system(size: compact ? 22 : 30))
+                                .font(.system(size: compact ? 24 : 30))
                                 .symbolRenderingMode(.multicolor)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(CockpitFormatter.formatTemperature(celsius: bundle.current.temperatureCelsius))
                                     .font(compact ? .title3.weight(.bold).monospacedDigit() : CockpitTypography.metricValue)
-                                    .foregroundStyle(ColorTokens.coolWhite)
+                                    .foregroundStyle(ColorTokens.iceWhite)
                                 Text(bundle.current.conditionDescription)
                                     .font(CockpitTypography.microLabel)
-                                    .foregroundStyle(ColorTokens.subtleGrey)
+                                    .foregroundStyle(ColorTokens.secondaryText)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)
                         }
 
-                        if !compact {
-                            HStack(spacing: 12) {
-                                weatherMiniStat(
-                                    icon: "drop.fill",
-                                    text: bundle.current.precipitationChance.map { "\(Int(($0 * 100).rounded()))%" } ?? "--"
-                                )
+                        HStack(spacing: compact ? 8 : 12) {
+                            weatherMiniStat(
+                                icon: "drop.fill",
+                                text: bundle.current.precipitationChance.map { "\(Int(($0 * 100).rounded()))%" } ?? "--"
+                            )
+                            if !compact {
                                 weatherMiniStat(
                                     icon: "humidity.fill",
                                     text: "\(Int((bundle.current.humidity * 100).rounded()))%"
                                 )
-                                weatherMiniStat(
-                                    icon: "wind",
-                                    text: CockpitFormatter.formatWindSpeed(metersPerSecond: bundle.current.windSpeedMPS, unit: preferences.speedUnit)
-                                )
                             }
-                        } else {
-                            HStack(spacing: 8) {
-                                weatherMiniStat(
-                                    icon: "drop.fill",
-                                    text: bundle.current.precipitationChance.map { "\(Int(($0 * 100).rounded()))%" } ?? "--"
-                                )
-                                weatherMiniStat(
-                                    icon: "wind",
-                                    text: CockpitFormatter.formatWindSpeed(metersPerSecond: bundle.current.windSpeedMPS, unit: preferences.speedUnit)
-                                )
-                            }
+                            weatherMiniStat(
+                                icon: "wind",
+                                text: CockpitFormatter.formatWindSpeed(metersPerSecond: bundle.current.windSpeedMPS, unit: preferences.speedUnit)
+                            )
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .topLeading)
@@ -86,7 +75,7 @@ public struct WeatherSummaryCardView: View {
                         ProgressView().tint(ColorTokens.cyanNeon)
                         Text("Weather...")
                             .font(CockpitTypography.caption)
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                            .foregroundStyle(ColorTokens.secondaryText)
                     }
                     .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .leading)
                 case .permissionDenied:
@@ -108,7 +97,7 @@ public struct WeatherSummaryCardView: View {
                 .foregroundStyle(ColorTokens.cyanNeon)
             Text(text)
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
-                .foregroundStyle(ColorTokens.coolWhite)
+                .foregroundStyle(ColorTokens.iceWhite)
                 .lineLimit(1)
         }
     }
@@ -118,17 +107,17 @@ public struct WeatherSummaryCardView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(CockpitTypography.caption)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
                     .lineLimit(1)
                 Text(subtitle)
                     .font(CockpitTypography.microLabel)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Image(systemName: "cloud.sun.fill")
                 .font(.title3)
-                .foregroundStyle(ColorTokens.subtleGrey)
+                .foregroundStyle(ColorTokens.secondaryText)
         }
         .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .leading)
     }

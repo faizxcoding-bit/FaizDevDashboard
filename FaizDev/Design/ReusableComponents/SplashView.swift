@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Premium automotive launch splash screen shown briefly on initial startup.
+/// Restrained futuristic Midnight Neon Glass launch splash screen.
 public struct SplashView: View {
-    @State private var pulse = false
+    @State private var appeared = false
 
     public init() {}
 
@@ -11,38 +11,49 @@ public struct SplashView: View {
             MidnightTheme.backgroundGradient
                 .ignoresSafeArea()
 
-            VStack(spacing: 20) {
+            RadialGradient(
+                colors: [ColorTokens.electricBlue.opacity(0.24), .clear],
+                center: .center,
+                startRadius: 20,
+                endRadius: 260
+            )
+            .ignoresSafeArea()
+
+            VStack(spacing: 22) {
                 ZStack {
                     Circle()
-                        .fill(ColorTokens.electricBlue.opacity(0.22))
+                        .strokeBorder(ColorTokens.electricBlue.opacity(0.25), lineWidth: 1.5)
                         .frame(width: 132, height: 132)
-                        .scaleEffect(pulse ? 1.08 : 0.94)
-                        .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
+                        .scaleEffect(appeared ? 1.0 : 0.92)
 
                     Circle()
-                        .strokeBorder(MidnightTheme.accentGradient, lineWidth: 2.5)
-                        .frame(width: 104, height: 104)
+                        .trim(from: 0.12, to: 0.88)
+                        .stroke(MidnightTheme.accentGradient, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                        .frame(width: 108, height: 108)
+                        .rotationEffect(.degrees(135))
+                        .shadow(color: ColorTokens.cyanNeon.opacity(0.45), radius: 10)
 
                     Image(systemName: "gauge.with.needle.fill")
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(ColorTokens.cyanNeon)
-                        .neonGlow(color: ColorTokens.cyanNeon, intensity: .balanced)
+                        .font(.system(size: 42, weight: .semibold))
+                        .foregroundStyle(ColorTokens.iceWhite)
                 }
 
                 VStack(spacing: 6) {
                     Text("FaizDev")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .foregroundStyle(ColorTokens.coolWhite)
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .foregroundStyle(ColorTokens.iceWhite)
 
-                    Text("Drive Smart. Live Connected.")
-                        .font(CockpitTypography.caption)
+                    Text("DRIVE SMART • LIVE CONNECTED")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(ColorTokens.cyanNeon)
-                        .tracking(1.1)
+                        .tracking(2.0)
                 }
             }
+            .opacity(appeared ? 1.0 : 0.0)
+            .animation(.easeOut(duration: 0.45), value: appeared)
         }
         .onAppear {
-            pulse = true
+            appeared = true
         }
     }
 }

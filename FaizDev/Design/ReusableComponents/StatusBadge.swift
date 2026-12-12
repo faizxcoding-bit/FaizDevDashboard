@@ -9,16 +9,16 @@ public enum StatusTone {
 
     var color: Color {
         switch self {
-        case .optimal: return ColorTokens.statusOptimal
+        case .optimal: return ColorTokens.statusConnected
         case .warning: return ColorTokens.statusWarning
         case .critical: return ColorTokens.statusCritical
-        case .neutral: return ColorTokens.subtleGrey
+        case .neutral: return ColorTokens.secondaryText
         case .accent: return ColorTokens.cyanNeon
         }
     }
 }
 
-/// Compact pill badge indicating live signal, source, or capability state.
+/// Compact Midnight Neon Glass pill badge indicating live signal, source, or capability state.
 public struct StatusBadge: View {
     let title: String
     let systemImage: String?
@@ -31,10 +31,11 @@ public struct StatusBadge: View {
     }
 
     public var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             Circle()
                 .fill(tone.color)
-                .frame(width: 7, height: 7)
+                .frame(width: 6, height: 6)
+                .shadow(color: tone == .neutral ? .clear : tone.color.opacity(0.65), radius: 3)
             if let systemImage {
                 Image(systemName: systemImage)
                     .font(.caption2.weight(.semibold))
@@ -42,18 +43,21 @@ public struct StatusBadge: View {
             }
             Text(title)
                 .font(CockpitTypography.microLabel)
-                .foregroundStyle(ColorTokens.coolWhite)
+                .foregroundStyle(ColorTokens.iceWhite)
                 .lineLimit(1)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(
             Capsule()
-                .fill(tone.color.opacity(0.16))
+                .fill(tone.color.opacity(0.15))
+                .overlay(
+                    Capsule().fill(ColorTokens.midnightBlack.opacity(0.25))
+                )
         )
         .overlay(
             Capsule()
-                .strokeBorder(tone.color.opacity(0.45), lineWidth: 0.8)
+                .strokeBorder(tone.color.opacity(0.50), lineWidth: 0.85)
         )
     }
 }

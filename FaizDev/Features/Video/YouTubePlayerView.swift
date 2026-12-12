@@ -10,8 +10,7 @@ public enum EmbeddedPlayerState: Equatable {
     case error(String)
 }
 
-/// Official YouTube IFrame Player API embedded inside WKWebView.
-/// Respects YouTube embedding restrictions, ads, and playback rules; does not extract raw streams.
+/// Midnight Neon Glass official YouTube IFrame Player embedded inside WKWebView.
 public struct YouTubePlayerView: View {
     let video: YouTubeVideoItem
 
@@ -52,6 +51,7 @@ public struct YouTubePlayerView: View {
         .cockpitBackground()
         .navigationTitle("FaizDev Video")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showPlaylistPicker) {
             AddToPlaylistSheet(video: video, playlistManager: playlistManager)
         }
@@ -61,7 +61,7 @@ public struct YouTubePlayerView: View {
     }
 
     private var playerContainer: some View {
-        GlassCard(padding: 0, glowColor: ColorTokens.electricBlue, neonIntensity: .subtle) {
+        GlassCard(level: .neon, padding: 0, glowColor: ColorTokens.electricBlue, neonIntensity: .subtle) {
             ZStack {
                 if !video.isEmbeddable {
                     VStack(spacing: 10) {
@@ -70,10 +70,10 @@ public struct YouTubePlayerView: View {
                             .foregroundStyle(ColorTokens.statusWarning)
                         Text("Embedding Disabled by Video Owner")
                             .font(CockpitTypography.cardTitle)
-                            .foregroundStyle(ColorTokens.coolWhite)
+                            .foregroundStyle(ColorTokens.iceWhite)
                         Text("YouTube restricts third-party embedding for this video.")
                             .font(CockpitTypography.caption)
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                            .foregroundStyle(ColorTokens.secondaryText)
                             .multilineTextAlignment(.center)
                     }
                     .padding(20)
@@ -94,13 +94,13 @@ public struct YouTubePlayerView: View {
                     }
                 }
             }
-            .frame(height: 225)
+            .frame(height: 228)
             .clipShape(RoundedRectangle(cornerRadius: MidnightTheme.cornerRadiusLarge, style: .continuous))
         }
     }
 
     private var controlsBar: some View {
-        GlassCard(padding: 12) {
+        GlassCard(level: .floating, cornerRadius: MidnightTheme.cornerRadiusMedium, padding: 12) {
             HStack(spacing: 12) {
                 Button {
                     if playerState == .playing {
@@ -112,8 +112,7 @@ public struct YouTubePlayerView: View {
                     Label(playerState == .playing ? "Pause" : "Play / Resume",
                           systemImage: playerState == .playing ? "pause.fill" : "play.fill")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(ColorTokens.electricBlue)
+                .buttonStyle(.neonPrimaryCompact)
                 .disabled(!video.isEmbeddable)
 
                 Button {
@@ -121,8 +120,7 @@ public struct YouTubePlayerView: View {
                 } label: {
                     Label("Save", systemImage: "text.badge.plus")
                 }
-                .buttonStyle(.bordered)
-                .tint(ColorTokens.cyanNeon)
+                .buttonStyle(.neonSecondaryCompact)
 
                 Spacer()
 
@@ -133,11 +131,11 @@ public struct YouTubePlayerView: View {
     }
 
     private var videoMetadataCard: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .primary, padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(video.title)
                     .font(CockpitTypography.sectionHeader)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
 
                 HStack {
                     Text(video.channelTitle)
@@ -152,20 +150,20 @@ public struct YouTubePlayerView: View {
                 if !video.descriptionText.isEmpty {
                     Text(video.descriptionText)
                         .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 }
             }
         }
     }
 
     private var airPlayNoticeCard: some View {
-        GlassCard(padding: 12) {
+        GlassCard(level: .secondary, padding: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "airplayvideo")
                     .foregroundStyle(ColorTokens.cyanNeon)
                 Text("AirPlay routes audio/video through iOS system output when supported by the selected AirPlay receiver and embedded YouTube player session.")
                     .font(CockpitTypography.microLabel)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
             }
         }
     }
@@ -229,7 +227,7 @@ public struct YouTubeIFrameWebView: UIViewRepresentable {
         <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <style>
-          html, body { margin: 0; padding: 0; background: #060B18; width: 100%; height: 100%; overflow: hidden; }
+          html, body { margin: 0; padding: 0; background: #050914; width: 100%; height: 100%; overflow: hidden; }
           #player { width: 100%; height: 100%; }
         </style>
         </head>

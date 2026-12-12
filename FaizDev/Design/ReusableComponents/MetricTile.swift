@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reusable metric tile for telemetry, weather metrics, and trip statistics.
+/// Secondary-glass telemetry metric tile with crisp Midnight Neon accents.
 public struct MetricTile: View {
     let title: String
     let value: String
@@ -27,24 +27,31 @@ public struct MetricTile: View {
                     .foregroundStyle(accentColor)
                 Text(title)
                     .font(CockpitTypography.caption)
-                    .foregroundStyle(ColorTokens.subtleGrey)
+                    .foregroundStyle(ColorTokens.secondaryText)
                     .lineLimit(1)
             }
             Text(value)
                 .font(CockpitTypography.metricValue)
-                .foregroundStyle(ColorTokens.coolWhite)
-                .minimumScaleFactor(0.75)
+                .foregroundStyle(ColorTokens.iceWhite)
+                .minimumScaleFactor(0.72)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: MidnightTheme.cornerRadiusSmall, style: .continuous)
-                .fill(ColorTokens.surfaceNavy.opacity(0.55))
+                .fill(ColorTokens.glassSecondaryFill)
         )
         .overlay(
             RoundedRectangle(cornerRadius: MidnightTheme.cornerRadiusSmall, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [ColorTokens.iceWhite.opacity(0.12), ColorTokens.electricBlue.opacity(0.22)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.9
+                )
         )
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Dedicated real-sensor Compass screen driven by CoreLocation heading + CoreMotion attitude/magnetometer.
+/// High-precision circular Midnight Neon Glass Compass screen driven by CoreLocation + CoreMotion sensors.
 public struct CompassView: View {
     @EnvironmentObject private var compassManager: CompassManager
     @EnvironmentObject private var permissionManager: PermissionManager
@@ -10,7 +10,7 @@ public struct CompassView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: 16) {
                 if compassManager.calibrationState == .permissionDenied {
                     PermissionDeniedView(
                         title: "Location & Heading Permission Needed",
@@ -30,6 +30,7 @@ public struct CompassView: View {
         .cockpitBackground()
         .navigationTitle("Compass")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .onAppear {
             compassManager.startMotionUpdates()
             locationCoordinator.startUpdates()
@@ -37,7 +38,7 @@ public struct CompassView: View {
     }
 
     private var compassDialCard: some View {
-        GlassCard(glowColor: ColorTokens.cyanNeon, neonIntensity: .balanced) {
+        GlassCard(level: .neon, glowColor: ColorTokens.electricBlue, neonIntensity: .balanced) {
             VStack(spacing: 18) {
                 HStack {
                     StatusBadge(
@@ -49,23 +50,38 @@ public struct CompassView: View {
                     if let acc = compassManager.headingAccuracy, acc >= 0 {
                         Text(String(format: "±%.0f°", acc))
                             .font(CockpitTypography.microLabel)
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                            .foregroundStyle(ColorTokens.secondaryText)
                     }
                 }
 
                 ZStack {
                     Circle()
-                        .strokeBorder(ColorTokens.cyanNeon.opacity(0.22), lineWidth: 2)
-                        .frame(width: 240, height: 240)
+                        .fill(
+                            RadialGradient(
+                                colors: [ColorTokens.electricBlue.opacity(0.20), ColorTokens.midnightBlack.opacity(0.65)],
+                                center: .center,
+                                startRadius: 10,
+                                endRadius: 130
+                            )
+                        )
+                        .frame(width: 248, height: 248)
+
+                    Circle()
+                        .strokeBorder(MidnightTheme.neonBorderGradient, lineWidth: 2)
+                        .frame(width: 248, height: 248)
+
+                    Circle()
+                        .strokeBorder(ColorTokens.electricBlue.opacity(0.25), lineWidth: 1)
+                        .frame(width: 190, height: 190)
 
                     ForEach([0, 45, 90, 135, 180, 225, 270, 315], id: \.self) { angle in
                         VStack {
                             Text(tickLabel(for: angle))
                                 .font(angle % 90 == 0 ? CockpitTypography.cardTitle : CockpitTypography.microLabel)
-                                .foregroundStyle(angle == 0 ? ColorTokens.cyanNeon : ColorTokens.subtleGrey)
+                                .foregroundStyle(angle == 0 ? ColorTokens.cyanNeon : ColorTokens.secondaryText)
                             Spacer()
                         }
-                        .frame(width: 220, height: 220)
+                        .frame(width: 224, height: 224)
                         .rotationEffect(.degrees(Double(angle)))
                     }
                     .rotationEffect(.degrees(-(compassManager.headingDegrees ?? 0)))
@@ -74,12 +90,13 @@ public struct CompassView: View {
                     Image(systemName: "triangle.fill")
                         .font(.title3)
                         .foregroundStyle(ColorTokens.cyanNeon)
-                        .offset(y: -124)
+                        .shadow(color: ColorTokens.cyanNeon.opacity(0.8), radius: 6)
+                        .offset(y: -128)
 
                     VStack(spacing: 4) {
                         Text(compassManager.headingDegrees.map { "\(Int($0.rounded()))°" } ?? "--°")
                             .font(CockpitTypography.speedometerCompact)
-                            .foregroundStyle(ColorTokens.coolWhite)
+                            .foregroundStyle(ColorTokens.iceWhite)
                         Text(compassManager.cardinalDirection)
                             .font(CockpitTypography.sectionHeader)
                             .foregroundStyle(ColorTokens.cyanNeon)
@@ -92,16 +109,16 @@ public struct CompassView: View {
     }
 
     private var sensorStatusCard: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .primary, padding: 14) {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 MetricTile(
                     title: "Calibration",
                     value: calibrationLabel,
                     systemImage: "waveform.path.ecg",
-                    accentColor: compassManager.calibrationState == .ready ? ColorTokens.statusOptimal : ColorTokens.statusWarning
+                    accentColor: compassManager.calibrationState == .ready ? ColorTokens.statusConnected : ColorTokens.statusWarning
                 )
                 MetricTile(
-                    title: "Device Pitch / Roll",
+                    title: "Pitch / Roll",
                     value: String(format: "%.0f° / %.0f°", compassManager.pitchDegrees, compassManager.rollDegrees),
                     systemImage: "level"
                 )
@@ -110,11 +127,11 @@ public struct CompassView: View {
     }
 
     private var calibrationGuidanceCard: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .secondary, padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Sensor & Interference Guidance", systemImage: "info.circle.fill")
                     .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
 
                 if compassManager.calibrationState == .magneticInterference {
                     Text("Magnetic interference detected near your device (e.g., MagSafe mounts, dashboard speakers, or power cables). Move the phone slightly away from metal/magnets or calibrate in a figure-8 motion.")
@@ -127,7 +144,7 @@ public struct CompassView: View {
                 } else {
                     Text("Compass heading is actively fed by CoreLocation and CoreMotion sensors.")
                         .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 }
             }
         }

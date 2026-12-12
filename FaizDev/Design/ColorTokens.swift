@@ -1,30 +1,41 @@
 import SwiftUI
 
-/// Midnight Blue automotive cockpit color tokens for FaizDev Dashboard.
+/// Midnight Neon Glass global color palette for FaizDev Dashboard.
 public enum ColorTokens {
-    // MARK: - Core Backgrounds
-    public static let midnightNavy = Color(red: 0.024, green: 0.043, blue: 0.094)       // #060B18
-    public static let deepBlue = Color(red: 0.043, green: 0.086, blue: 0.173)           // #0B162C
-    public static let surfaceNavy = Color(red: 0.067, green: 0.125, blue: 0.251)        // #112040
-    public static let elevatedSurface = Color(red: 0.086, green: 0.161, blue: 0.314)    // #162950
+    // MARK: - Core Midnight Surfaces
+    public static let midnightBlack = Color(red: 0.020, green: 0.035, blue: 0.078)     // #050914
+    public static let midnightNavy = Color(red: 0.031, green: 0.078, blue: 0.149)      // #081426
+    public static let deepBlue = Color(red: 0.043, green: 0.118, blue: 0.231)          // #0B1E3B
+    public static let surfaceNavy = Color(red: 0.055, green: 0.141, blue: 0.278)       // #0E2447
+    public static let elevatedSurface = Color(red: 0.075, green: 0.176, blue: 0.345)   // #132D58
 
-    // MARK: - Accents & Neon
-    public static let electricBlue = Color(red: 0.145, green: 0.388, blue: 0.922)       // #2563EB
-    public static let brightBlue = Color(red: 0.231, green: 0.510, blue: 0.965)         // #3B82F6
-    public static let cyanNeon = Color(red: 0.000, green: 0.898, blue: 1.000)           // #00E5FF
+    // MARK: - Neon Blue & Cyan Illumination
+    public static let electricBlue = Color(red: 0.031, green: 0.482, blue: 1.000)      // #087BFF
+    public static let neonBlue = Color(red: 0.090, green: 0.420, blue: 1.000)          // #176BFF
+    public static let cyanNeon = Color(red: 0.000, green: 0.851, blue: 1.000)          // #00D9FF
+    public static let brightBlue = electricBlue
 
-    // MARK: - Typography & Neutrals
-    public static let coolWhite = Color(red: 0.941, green: 0.965, blue: 1.000)          // #F0F6FF
-    public static let subtleGrey = Color(red: 0.541, green: 0.608, blue: 0.722)         // #8A9BB8
-    public static let mutedSlate = Color(red: 0.337, green: 0.408, blue: 0.533)         // #566888
+    // MARK: - Typography & Contrast
+    public static let iceWhite = Color(red: 0.918, green: 0.965, blue: 1.000)          // #EAF6FF
+    public static let secondaryText = Color(red: 0.561, green: 0.663, blue: 0.784)     // #8FA9C8
+    public static let coolWhite = iceWhite
+    public static let subtleGrey = secondaryText
+    public static let mutedSlate = Color(red: 0.345, green: 0.435, blue: 0.565)        // #586F90
 
-    // MARK: - Semantic Status
-    public static let statusOptimal = Color(red: 0.133, green: 0.773, blue: 0.569)      // #22C591
-    public static let statusWarning = Color(red: 0.961, green: 0.620, blue: 0.043)      // #F59E0B
-    public static let statusCritical = Color(red: 0.937, green: 0.267, blue: 0.267)     // #EF4444
+    // MARK: - Semantic Status (Restrained)
+    public static let statusOptimal = Color(red: 0.000, green: 0.851, blue: 1.000)     // Cyan-aligned active state
+    public static let statusConnected = Color(red: 0.133, green: 0.827, blue: 0.659)   // #22D3A8
+    public static let statusWarning = Color(red: 0.945, green: 0.647, blue: 0.180)     // Muted Amber
+    public static let statusCritical = Color(red: 0.918, green: 0.310, blue: 0.345)    // Muted Crimson
 
-    // MARK: - Borders & Glass
-    public static let glassBorderTop = Color.white.opacity(0.18)
-    public static let glassBorderBottom = cyanNeon.opacity(0.14)
-    public static let glassFill = Color(red: 0.075, green: 0.137, blue: 0.275).opacity(0.68)
+    // MARK: - Glass Layers & Edge Highlights
+    public static let glassPrimaryFill = midnightNavy.opacity(0.76)
+    public static let glassSecondaryFill = midnightBlack.opacity(0.58)
+    public static let glassFloatingFill = midnightBlack.opacity(0.84)
+    public static let glassNeonFill = deepBlue.opacity(0.82)
+
+    public static let glassHighlightTop = iceWhite.opacity(0.22)
+    public static let glassBorderSubtle = electricBlue.opacity(0.28)
+    public static let glassBorderBottom = cyanNeon.opacity(0.16)
+    public static let glassFill = glassPrimaryFill
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Location search and saved-locations picker for WeatherKit.
+/// Midnight Neon Glass location search and saved-locations picker.
 public struct LocationSearchSheet: View {
     @ObservedObject var weatherManager: WeatherServiceManager
     @ObservedObject var preferences: UserPreferences
@@ -22,7 +22,7 @@ public struct LocationSearchSheet: View {
                     } label: {
                         HStack {
                             Label("Current GPS Location", systemImage: "location.fill")
-                                .foregroundStyle(ColorTokens.coolWhite)
+                                .foregroundStyle(ColorTokens.iceWhite)
                             Spacer()
                             if preferences.weatherUseCurrentLocation {
                                 Image(systemName: "checkmark.circle.fill")
@@ -30,7 +30,7 @@ public struct LocationSearchSheet: View {
                             }
                         }
                     }
-                    .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
+                    .listRowBackground(ColorTokens.midnightNavy.opacity(0.8))
                 }
 
                 if !weatherManager.savedLocations.isEmpty {
@@ -43,11 +43,11 @@ public struct LocationSearchSheet: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(loc.name)
-                                            .foregroundStyle(ColorTokens.coolWhite)
+                                            .foregroundStyle(ColorTokens.iceWhite)
                                         if !loc.subtitle.isEmpty {
                                             Text(loc.subtitle)
                                                 .font(CockpitTypography.microLabel)
-                                                .foregroundStyle(ColorTokens.subtleGrey)
+                                                .foregroundStyle(ColorTokens.secondaryText)
                                         }
                                     }
                                     Spacer()
@@ -57,7 +57,7 @@ public struct LocationSearchSheet: View {
                                     }
                                 }
                             }
-                            .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
+                            .listRowBackground(ColorTokens.midnightNavy.opacity(0.8))
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
                                     weatherManager.deleteSavedLocation(loc)
@@ -80,15 +80,15 @@ public struct LocationSearchSheet: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(suggestion.title)
-                                        .foregroundStyle(ColorTokens.coolWhite)
+                                        .foregroundStyle(ColorTokens.iceWhite)
                                     if !suggestion.subtitle.isEmpty {
                                         Text(suggestion.subtitle)
                                             .font(CockpitTypography.microLabel)
-                                            .foregroundStyle(ColorTokens.subtleGrey)
+                                            .foregroundStyle(ColorTokens.secondaryText)
                                     }
                                 }
                             }
-                            .listRowBackground(ColorTokens.surfaceNavy.opacity(0.6))
+                            .listRowBackground(ColorTokens.midnightNavy.opacity(0.8))
                         }
                     }
                 }
@@ -101,6 +101,7 @@ public struct LocationSearchSheet: View {
             }
             .navigationTitle("Weather Locations")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }

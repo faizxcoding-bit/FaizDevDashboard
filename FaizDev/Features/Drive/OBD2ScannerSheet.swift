@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// BLE OBD-II ELM327 scanner and diagnostics sheet.
+/// Midnight Neon Glass BLE OBD-II ELM327 scanner and diagnostics sheet.
 public struct OBD2ScannerSheet: View {
     @ObservedObject var obd2Service: OBD2Service
     @Environment(\.dismiss) private var dismiss
@@ -13,12 +13,15 @@ public struct OBD2ScannerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    GlassCard {
+                    GlassCard(
+                        level: obd2Service.connectionState.isConnected ? .neon : .primary,
+                        glowColor: obd2Service.connectionState.isConnected ? ColorTokens.cyanNeon : nil
+                    ) {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 Label("BLE OBD-II Adapter", systemImage: "antenna.radiowaves.left.and.right")
                                     .font(CockpitTypography.cardTitle)
-                                    .foregroundStyle(ColorTokens.coolWhite)
+                                    .foregroundStyle(ColorTokens.iceWhite)
                                 Spacer()
                                 StatusBadge(
                                     obd2Service.connectionState.isConnected ? "Connected" : "Idle",
@@ -32,15 +35,14 @@ public struct OBD2ScannerSheet: View {
 
                             Text("Supports BLE ELM327 adapters via CoreBluetooth (PID 010D). Classic Bluetooth SPP adapters are not supported by iOS CoreBluetooth.")
                                 .font(CockpitTypography.microLabel)
-                                .foregroundStyle(ColorTokens.subtleGrey)
+                                .foregroundStyle(ColorTokens.secondaryText)
 
                             HStack(spacing: 12) {
                                 if obd2Service.connectionState.isConnected {
                                     Button("Disconnect", role: .destructive) {
                                         obd2Service.disconnect()
                                     }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(ColorTokens.statusCritical)
+                                    .buttonStyle(.neonDestructive)
                                 } else {
                                     Button(obd2Service.connectionState == .scanning ? "Stop Scan" : "Scan BLE Adapters") {
                                         if obd2Service.connectionState == .scanning {
@@ -49,19 +51,18 @@ public struct OBD2ScannerSheet: View {
                                             obd2Service.startScan()
                                         }
                                     }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(ColorTokens.electricBlue)
+                                    .buttonStyle(.neonPrimary)
                                 }
                             }
                         }
                     }
 
                     if let raw = obd2Service.lastRawResponse {
-                        GlassCard(padding: 12) {
+                        GlassCard(level: .secondary, padding: 12) {
                             HStack {
-                                Text("Last Adapter Response:")
+                                Text("Last Adapter Response")
                                     .font(CockpitTypography.caption)
-                                    .foregroundStyle(ColorTokens.subtleGrey)
+                                    .foregroundStyle(ColorTokens.secondaryText)
                                 Spacer()
                                 Text(raw)
                                     .font(.system(.caption, design: .monospaced))
@@ -77,11 +78,9 @@ public struct OBD2ScannerSheet: View {
                             systemImage: "car.side.front.open"
                         )
                     } else {
-                        GlassCard {
+                        GlassCard(level: .primary) {
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("Discovered BLE Devices")
-                                    .font(CockpitTypography.cardTitle)
-                                    .foregroundStyle(ColorTokens.coolWhite)
+                                CockpitSectionHeader("Discovered BLE Devices", systemImage: "dot.radiowaves.left.and.right")
 
                                 ForEach(obd2Service.discoveredDevices) { device in
                                     Button {
@@ -91,20 +90,20 @@ public struct OBD2ScannerSheet: View {
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(device.name)
                                                     .font(CockpitTypography.body)
-                                                    .foregroundStyle(ColorTokens.coolWhite)
+                                                    .foregroundStyle(ColorTokens.iceWhite)
                                                 Text("Signal: \(device.rssi) dBm")
                                                     .font(CockpitTypography.microLabel)
-                                                    .foregroundStyle(ColorTokens.subtleGrey)
+                                                    .foregroundStyle(ColorTokens.secondaryText)
                                             }
                                             Spacer()
                                             Text("Connect")
-                                                .font(CockpitTypography.caption)
+                                                .font(CockpitTypography.caption.weight(.bold))
                                                 .foregroundStyle(ColorTokens.cyanNeon)
                                         }
                                         .padding(.vertical, 8)
                                     }
                                     .buttonStyle(.plain)
-                                    Divider().overlay(Color.white.opacity(0.08))
+                                    Divider().overlay(ColorTokens.electricBlue.opacity(0.18))
                                 }
                             }
                         }
@@ -115,6 +114,7 @@ public struct OBD2ScannerSheet: View {
             .cockpitBackground()
             .navigationTitle("OBD-II Bluetooth")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }

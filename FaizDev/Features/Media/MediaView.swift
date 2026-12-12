@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Media Hub for Spotify, YouTube, and YouTube Music with in-app YouTube browser and external app handoff.
+/// Midnight Neon Glass Media Hub for Spotify, YouTube, and YouTube Music.
 public struct MediaView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var mediaCoordinator: MediaCoordinator
@@ -17,6 +17,8 @@ public struct MediaView: View {
                 VStack(spacing: 14) {
                     quickSearchCard
 
+                    CockpitSectionHeader("Connected Audio & Video Services", systemImage: "hifispeaker.2.fill")
+
                     ForEach(MediaServiceType.allCases) { service in
                         serviceCard(for: service)
                     }
@@ -29,6 +31,7 @@ public struct MediaView: View {
             .cockpitBackground()
             .navigationTitle("Media")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(item: $inAppBrowserTarget) { target in
                 InAppYouTubeBrowserView(initialURL: target.url, screenTitle: target.title)
             }
@@ -39,32 +42,44 @@ public struct MediaView: View {
     }
 
     private var quickSearchCard: some View {
-        GlassCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Search & Open in Preferred Service")
+        GlassCard(level: .primary, padding: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Search Media", systemImage: "magnifyingglass")
                     .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
 
                 HStack(spacing: 8) {
-                    TextField("Artist, song, podcast, or channel...", text: $searchQuery)
-                        .textFieldStyle(.roundedBorder)
-                        .submitLabel(.search)
-                        .onSubmit { launchSearch(for: preferences.preferredMediaService) }
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(ColorTokens.cyanNeon)
+                        TextField("Artist, song, podcast, or channel...", text: $searchQuery)
+                            .foregroundStyle(ColorTokens.iceWhite)
+                            .submitLabel(.search)
+                            .onSubmit { launchSearch(for: preferences.preferredMediaService) }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(ColorTokens.midnightBlack.opacity(0.65))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(ColorTokens.electricBlue.opacity(0.28), lineWidth: 0.9)
+                    )
 
                     Button("Go") {
                         launchSearch(for: preferences.preferredMediaService)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ColorTokens.electricBlue)
+                    .buttonStyle(.neonPrimaryCompact)
                     .disabled(searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
 
-                Picker("Preferred Service", selection: $preferences.preferredMediaService) {
-                    ForEach(MediaServiceType.allCases) { service in
-                        Text(service.displayName).tag(service)
-                    }
-                }
-                .pickerStyle(.segmented)
+                NeonSegmentedSelector(
+                    options: MediaServiceType.allCases,
+                    selection: $preferences.preferredMediaService,
+                    titleForOption: { $0.displayName }
+                )
             }
         }
     }
@@ -72,35 +87,53 @@ public struct MediaView: View {
     private func serviceCard(for service: MediaServiceType) -> some View {
         let state = mediaCoordinator.states[service]
         let installed = mediaCoordinator.installedApps[service] ?? false
+        let isPreferred = preferences.preferredMediaService == service
 
-        return GlassCard(padding: 14) {
+        return GlassCard(
+            level: isPreferred ? .neon : .primary,
+            padding: 14,
+            glowColor: isPreferred ? ColorTokens.electricBlue : nil
+        ) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Label(service.displayName, systemImage: service.systemImage)
-                        .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
-                    Spacer()
-                    StatusBadge(
-                        service == .spotify ? (installed ? "App Installed" : "Web Fallback") : "In-App Browser Ready",
-                        tone: (service != .spotify || installed) ? .optimal : .neutral
-                    )
-                }
+                HStack(spacing: 10) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(ColorTokens.deepBlue.opacity(0.85))
+                            .frame(width: 42, height: 42)
+                        Image(systemName: service.systemImage)
+                            .font(.title3)
+                            .foregroundStyle(ColorTokens.cyanNeon)
+                    }
 
-                if let state {
-                    if let title = state.trackTitle {
-                        Text(title)
-                            .font(CockpitTypography.body)
-                            .foregroundStyle(ColorTokens.coolWhite)
-                        if let artist = state.artistName {
-                            Text(artist)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(service.displayName)
+                            .font(CockpitTypography.cardTitle)
+                            .foregroundStyle(ColorTokens.iceWhite)
+                        if let title = state?.trackTitle {
+                            Text(title)
                                 .font(CockpitTypography.caption)
                                 .foregroundStyle(ColorTokens.cyanNeon)
                         }
                     }
 
+                    Spacer()
+
+                    StatusBadge(
+                        service == .spotify ? (installed ? "App Installed" : "Web Fallback") : "In-App Ready",
+                        tone: (service != .spotify || installed) ? .optimal : .neutral
+                    )
+                }
+
+                if let state {
+                    if let artist = state.artistName {
+                        Text(artist)
+                            .font(CockpitTypography.caption)
+                            .foregroundStyle(ColorTokens.cyanNeon)
+                    }
+
                     Text(state.capabilityMessage)
                         .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 }
 
                 HStack(spacing: 10) {
@@ -111,17 +144,15 @@ public struct MediaView: View {
                                 : URL(string: "https://music.youtube.com")!
                             inAppBrowserTarget = BrowserLaunchTarget(url: targetURL, title: service.displayName)
                         } label: {
-                            Label("Open In-App Browser", systemImage: "safari.fill")
+                            Label("Open In-App", systemImage: "safari.fill")
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(ColorTokens.electricBlue)
+                        .buttonStyle(.neonPrimaryCompact)
 
                         if installed {
                             Button("External App") {
                                 mediaCoordinator.openService(service)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(ColorTokens.subtleGrey)
+                            .buttonStyle(.neonSecondaryCompact)
                         }
                     } else {
                         Button {
@@ -129,16 +160,14 @@ public struct MediaView: View {
                         } label: {
                             Label(installed ? "Open \(service.displayName)" : "Open Web", systemImage: "arrow.up.right.square")
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(ColorTokens.electricBlue)
+                        .buttonStyle(.neonPrimaryCompact)
                     }
 
                     if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Button("Search") {
                             launchSearch(for: service)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(ColorTokens.cyanNeon)
+                        .buttonStyle(.neonSecondaryCompact)
                     }
                 }
             }
@@ -146,23 +175,21 @@ public struct MediaView: View {
     }
 
     private var faizDevVideoShortcutCard: some View {
-        GlassCard(glowColor: ColorTokens.cyanNeon, neonIntensity: .subtle) {
+        GlassCard(level: .neon, glowColor: ColorTokens.electricBlue, neonIntensity: .subtle) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("FaizDev Video")
                         .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
+                        .foregroundStyle(ColorTokens.iceWhite)
                     Text("In-app YouTube browser, official Data API search, embedded player, playlists & AirPlay.")
                         .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 }
                 Spacer()
                 Button("Open") {
                     coordinator.selectedTab = .video
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(ColorTokens.cyanNeon)
-                .foregroundStyle(ColorTokens.midnightNavy)
+                .buttonStyle(.neonPrimaryCompact)
             }
         }
     }

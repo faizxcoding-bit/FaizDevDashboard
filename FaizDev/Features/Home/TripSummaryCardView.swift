@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reusable current trip summary card for the Home cockpit dashboard and Drive view.
+/// Midnight Neon Glass current trip summary panel for Home and Drive views.
 public struct TripSummaryCardView: View {
     @ObservedObject var tripManager: TripManager
     @ObservedObject var preferences: UserPreferences
@@ -22,12 +22,17 @@ public struct TripSummaryCardView: View {
     private var snap: ActiveTripSnapshot { tripManager.snapshot }
 
     public var body: some View {
-        GlassCard(cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
+        GlassCard(
+            level: snap.state == .active ? .neon : .primary,
+            cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge,
+            padding: compact ? 11 : 14,
+            glowColor: snap.state == .active ? ColorTokens.electricBlue : nil
+        ) {
             VStack(alignment: .leading, spacing: compact ? 8 : 10) {
                 HStack {
                     Label("Current Trip", systemImage: "point.topleft.down.curvedto.point.bottomright.up")
-                        .font(compact ? CockpitTypography.caption : CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
+                        .font(compact ? CockpitTypography.caption.weight(.bold) : CockpitTypography.cardTitle)
+                        .foregroundStyle(ColorTokens.iceWhite)
                     Spacer()
                     StatusBadge(
                         snap.state == .idle ? "Ready" : snap.state.rawValue.capitalized,
@@ -37,10 +42,10 @@ public struct TripSummaryCardView: View {
 
                 if compact {
                     HStack(spacing: 6) {
-                        compactStat(title: "Dist", value: CockpitFormatter.formatDistance(meters: snap.distanceMeters, unit: preferences.speedUnit))
-                        compactStat(title: "Time", value: CockpitFormatter.formatDuration(snap.durationSeconds))
-                        compactStat(title: "Avg", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: snap.averageSpeedMPS, unit: preferences.speedUnit))")
-                        compactStat(title: "Max", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: snap.maxSpeedMPS, unit: preferences.speedUnit))")
+                        compactStat(title: "DIST", value: CockpitFormatter.formatDistance(meters: snap.distanceMeters, unit: preferences.speedUnit))
+                        compactStat(title: "TIME", value: CockpitFormatter.formatDuration(snap.durationSeconds))
+                        compactStat(title: "AVG", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: snap.averageSpeedMPS, unit: preferences.speedUnit))")
+                        compactStat(title: "MAX", value: "\(CockpitFormatter.formatSpeed(metersPerSecond: snap.maxSpeedMPS, unit: preferences.speedUnit))")
                     }
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
@@ -72,9 +77,7 @@ public struct TripSummaryCardView: View {
                         Button("Start Trip") {
                             tripManager.startManualTrip()
                         }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(compact ? .small : .regular)
-                        .tint(ColorTokens.electricBlue)
+                        .buttonStyle(.neonPrimaryCompact)
                     } else {
                         Button(snap.state == .active ? "Pause" : "Resume") {
                             if snap.state == .active {
@@ -83,20 +86,16 @@ public struct TripSummaryCardView: View {
                                 tripManager.resumeTrip()
                             }
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(compact ? .small : .regular)
-                        .tint(ColorTokens.cyanNeon)
+                        .buttonStyle(.neonSecondaryCompact)
 
                         Button("End Trip") {
                             tripManager.endTrip()
                         }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(compact ? .small : .regular)
-                        .tint(ColorTokens.statusCritical)
+                        .buttonStyle(.neonDestructiveCompact)
                     }
                     Spacer()
                     Button("Details", action: onOpenDrive)
-                        .font(CockpitTypography.caption)
+                        .font(CockpitTypography.caption.weight(.semibold))
                         .foregroundStyle(ColorTokens.cyanNeon)
                 }
             }
@@ -106,11 +105,12 @@ public struct TripSummaryCardView: View {
     private func compactStat(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundStyle(ColorTokens.subtleGrey)
+                .font(.system(size: 9, weight: .bold, design: .rounded))
+                .tracking(0.6)
+                .foregroundStyle(ColorTokens.secondaryText)
             Text(value)
                 .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundStyle(ColorTokens.coolWhite)
+                .foregroundStyle(ColorTokens.iceWhite)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
@@ -119,7 +119,11 @@ public struct TripSummaryCardView: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(ColorTokens.surfaceNavy.opacity(0.55))
+                .fill(ColorTokens.glassSecondaryFill)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(ColorTokens.electricBlue.opacity(0.18), lineWidth: 0.7)
         )
     }
 }

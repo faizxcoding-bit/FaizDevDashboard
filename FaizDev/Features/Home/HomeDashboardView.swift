@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main Midnight Blue automotive digital cockpit Home screen fitted to fill the full screen in portrait and landscape.
+/// Main Midnight Neon Glass automotive cockpit Home screen fitted to the full screen in portrait and landscape.
 public struct HomeDashboardView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var preferences: UserPreferences
@@ -53,7 +53,7 @@ public struct HomeDashboardView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
                 .frame(width: geo.size.width, height: geo.size.height)
             } else {
                 VStack(spacing: 10) {
@@ -86,7 +86,7 @@ public struct HomeDashboardView: View {
                     quickAccessStrip
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
                 .frame(width: geo.size.width, height: geo.size.height)
             }
         }
@@ -94,7 +94,7 @@ public struct HomeDashboardView: View {
     }
 
     private var quickAccessStrip: some View {
-        GlassCard(cornerRadius: 18, padding: 8) {
+        GlassCard(level: .secondary, cornerRadius: 18, padding: 8) {
             HStack(spacing: 6) {
                 quickButton(title: "Drive", icon: "car.fill", tab: .drive)
                 quickButton(title: "Weather", icon: "cloud.sun.fill", tab: .weather)
@@ -107,7 +107,9 @@ public struct HomeDashboardView: View {
 
     private func quickButton(title: String, icon: String, tab: AppTab) -> some View {
         Button {
-            coordinator.selectedTab = tab
+            withAnimation(.easeInOut(duration: 0.2)) {
+                coordinator.selectedTab = tab
+            }
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: icon)
@@ -115,7 +117,7 @@ public struct HomeDashboardView: View {
                     .foregroundStyle(ColorTokens.cyanNeon)
                 Text(title)
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
-                    .foregroundStyle(ColorTokens.coolWhite)
+                    .foregroundStyle(ColorTokens.iceWhite)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
@@ -123,11 +125,11 @@ public struct HomeDashboardView: View {
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: MidnightTheme.cornerRadiusSmall, style: .continuous)
-                    .fill(ColorTokens.surfaceNavy.opacity(0.7))
+                    .fill(ColorTokens.deepBlue.opacity(0.65))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: MidnightTheme.cornerRadiusSmall, style: .continuous)
-                    .strokeBorder(ColorTokens.cyanNeon.opacity(0.22), lineWidth: 1)
+                    .strokeBorder(ColorTokens.electricBlue.opacity(0.28), lineWidth: 0.9)
             )
         }
         .buttonStyle(.plain)

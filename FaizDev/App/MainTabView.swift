@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Premium six-tab Midnight Blue bottom navigation bar and root view container.
+/// Midnight Neon Glass floating capsule six-tab navigation bar and root view container.
 public struct MainTabView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
+    @Namespace private var tabHighlightNamespace
 
     public init() {}
 
@@ -33,7 +34,7 @@ public struct MainTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeInOut(duration: 0.2), value: coordinator.selectedTab)
 
-            bottomNavigationBar
+            floatingGlassNavigationBar
         }
         .cockpitBackground()
         .sheet(isPresented: $coordinator.showCompassModal) {
@@ -43,35 +44,53 @@ public struct MainTabView: View {
         }
     }
 
-    private var bottomNavigationBar: some View {
+    private var floatingGlassNavigationBar: some View {
         HStack(spacing: 4) {
             ForEach(AppTab.allCases) { tab in
                 let isSelected = coordinator.selectedTab == tab
                 Button {
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
                         coordinator.selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.systemImage)
-                            .font(.system(size: 18, weight: isSelected ? .bold : .medium))
-                            .foregroundStyle(isSelected ? ColorTokens.cyanNeon : ColorTokens.subtleGrey)
-                            .scaleEffect(isSelected ? 1.08 : 1.0)
+                    VStack(spacing: 3) {
+                        ZStack {
+                            if isSelected {
+                                Capsule()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [ColorTokens.electricBlue.opacity(0.35), ColorTokens.cyanNeon.opacity(0.18)],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                                    .overlay(
+                                        Capsule()
+                                            .strokeBorder(ColorTokens.cyanNeon.opacity(0.55), lineWidth: 0.9)
+                                    )
+                                    .matchedGeometryEffect(id: "activeTabPill", in: tabHighlightNamespace)
+                            }
+                            Image(systemName: tab.systemImage)
+                                .font(.system(size: 16, weight: isSelected ? .bold : .medium))
+                                .foregroundStyle(isSelected ? ColorTokens.cyanNeon : ColorTokens.secondaryText)
+                                .shadow(color: isSelected ? ColorTokens.electricBlue.opacity(0.75) : .clear, radius: 6)
+                                .padding(.vertical, 5)
+                                .padding(.horizontal, 10)
+                        }
+                        .frame(height: 28)
+
                         Text(tab.title)
                             .font(.system(size: 10, weight: isSelected ? .bold : .medium, design: .rounded))
-                            .foregroundStyle(isSelected ? ColorTokens.coolWhite : ColorTokens.subtleGrey)
+                            .foregroundStyle(isSelected ? ColorTokens.iceWhite : ColorTokens.secondaryText)
                             .lineLimit(1)
+
+                        Capsule()
+                            .fill(isSelected ? ColorTokens.cyanNeon : Color.clear)
+                            .frame(width: 14, height: 2.2)
+                            .shadow(color: isSelected ? ColorTokens.cyanNeon.opacity(0.8) : .clear, radius: 4)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(isSelected ? ColorTokens.electricBlue.opacity(0.24) : Color.clear)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(isSelected ? ColorTokens.cyanNeon.opacity(0.45) : Color.clear, lineWidth: 1)
-                    )
+                    .padding(.vertical, 5)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
@@ -79,18 +98,23 @@ public struct MainTabView: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
+        .padding(.vertical, 5)
         .background(
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .overlay(ColorTokens.midnightNavy.opacity(0.84))
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(Color.white.opacity(0.1))
-                        .frame(height: 0.8)
-                }
-                .ignoresSafeArea(edges: .bottom)
+            ZStack {
+                Capsule()
+                    .fill(.ultraThinMaterial)
+                Capsule()
+                    .fill(ColorTokens.glassFloatingFill)
+            }
         )
+        .overlay(
+            Capsule()
+                .strokeBorder(GlassLevel.floating.borderGradient, lineWidth: 1)
+        )
+        .shadow(color: ColorTokens.midnightBlack.opacity(0.7), radius: 18, x: 0, y: 8)
+        .shadow(color: ColorTokens.electricBlue.opacity(0.16), radius: 10, x: 0, y: 2)
+        .padding(.horizontal, 12)
+        .padding(.top, 4)
+        .padding(.bottom, 6)
     }
 }

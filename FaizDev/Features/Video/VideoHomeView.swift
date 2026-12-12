@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// FaizDev Video home hub: API search, featured API videos (when configured), watch history, and local playlists.
+/// Midnight Neon Glass FaizDev Video entertainment hub.
 public struct VideoHomeView: View {
     @EnvironmentObject private var youtubeService: YouTubeService
     @EnvironmentObject private var videoHistoryManager: VideoHistoryManager
@@ -30,6 +30,7 @@ public struct VideoHomeView: View {
             .cockpitBackground()
             .navigationTitle("FaizDev Video")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -62,18 +63,24 @@ public struct VideoHomeView: View {
     }
 
     private var inAppBrowserLaunchCard: some View {
-        GlassCard(padding: 14, glowColor: ColorTokens.cyanNeon, neonIntensity: .subtle) {
+        GlassCard(level: .neon, padding: 14, glowColor: ColorTokens.electricBlue) {
             HStack(spacing: 12) {
-                Image(systemName: "safari.fill")
-                    .font(.title2)
-                    .foregroundStyle(ColorTokens.cyanNeon)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(ColorTokens.electricBlue.opacity(0.24))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "safari.fill")
+                        .font(.title2)
+                        .foregroundStyle(ColorTokens.cyanNeon)
+                }
+
                 VStack(alignment: .leading, spacing: 3) {
                     Text("YouTube Web Browser")
                         .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
-                    Text("Browse & watch YouTube directly inside FaizDev without leaving the dashboard.")
+                        .foregroundStyle(ColorTokens.iceWhite)
+                    Text("Browse & watch YouTube directly inside FaizDev without leaving the cockpit.")
                         .font(CockpitTypography.microLabel)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 }
                 Spacer()
                 NavigationLink {
@@ -86,9 +93,19 @@ public struct VideoHomeView: View {
                         .font(CockpitTypography.caption.weight(.bold))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(ColorTokens.electricBlue)
-                        .foregroundStyle(.white)
-                        .clipShape(Capsule())
+                        .background(
+                            LinearGradient(
+                                colors: [ColorTokens.electricBlue, ColorTokens.neonBlue],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .foregroundStyle(ColorTokens.iceWhite)
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .strokeBorder(ColorTokens.cyanNeon.opacity(0.65), lineWidth: 1)
+                        )
                 }
                 .buttonStyle(.plain)
             }
@@ -96,24 +113,36 @@ public struct VideoHomeView: View {
     }
 
     private var searchEntryCard: some View {
-        GlassCard(padding: 12) {
+        GlassCard(level: .primary, padding: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(ColorTokens.cyanNeon)
-                    TextField("Search YouTube via Official API...", text: $quickSearch)
-                        .foregroundStyle(ColorTokens.coolWhite)
-                        .submitLabel(.search)
-                        .onSubmit { navigateToSearch = true }
+                HStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(ColorTokens.cyanNeon)
+                        TextField("Search YouTube via Official API...", text: $quickSearch)
+                            .foregroundStyle(ColorTokens.iceWhite)
+                            .submitLabel(.search)
+                            .onSubmit { navigateToSearch = true }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(ColorTokens.midnightBlack.opacity(0.65))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(ColorTokens.electricBlue.opacity(0.28), lineWidth: 0.9)
+                    )
+
                     Button("Search") {
                         navigateToSearch = true
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ColorTokens.electricBlue)
+                    .buttonStyle(.neonPrimaryCompact)
                 }
 
                 if !APIConfiguration.isYouTubeConfigured {
-                    Text("YouTube Data API key not configured. See Configuration Guide to enable live API search and featured videos.")
+                    Text("YouTube Data API key not configured. Add key in Video Settings for native API search & featured feed.")
                         .font(CockpitTypography.microLabel)
                         .foregroundStyle(ColorTokens.statusWarning)
                 }
@@ -122,12 +151,12 @@ public struct VideoHomeView: View {
     }
 
     private var recentlyWatchedSection: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .primary, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label("Recently Watched", systemImage: "clock.fill")
                         .font(CockpitTypography.cardTitle)
-                        .foregroundStyle(ColorTokens.coolWhite)
+                        .foregroundStyle(ColorTokens.iceWhite)
                     Spacer()
                     if !videoHistoryManager.watchHistory.isEmpty {
                         Button("Clear") {
@@ -141,7 +170,7 @@ public struct VideoHomeView: View {
                 if videoHistoryManager.watchHistory.isEmpty {
                     Text("Videos you play in FaizDev Video appear here locally.")
                         .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 } else {
                     ForEach(videoHistoryManager.watchHistory.prefix(6), id: \.videoId) { record in
                         HStack {
@@ -157,7 +186,7 @@ public struct VideoHomeView: View {
                                 videoHistoryManager.deleteWatchRecord(record)
                             } label: {
                                 Image(systemName: "trash")
-                                    .foregroundStyle(ColorTokens.subtleGrey)
+                                    .foregroundStyle(ColorTokens.secondaryText)
                             }
                             .padding(.leading, 4)
                         }
@@ -168,16 +197,16 @@ public struct VideoHomeView: View {
     }
 
     private var savedPlaylistsSection: some View {
-        GlassCard(padding: 14) {
+        GlassCard(level: .primary, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Label("Saved Local Playlists", systemImage: "list.bullet.rectangle.portrait")
                             .font(CockpitTypography.cardTitle)
-                            .foregroundStyle(ColorTokens.coolWhite)
+                            .foregroundStyle(ColorTokens.iceWhite)
                         Text("Personal playlists stored locally on this device")
                             .font(CockpitTypography.microLabel)
-                            .foregroundStyle(ColorTokens.subtleGrey)
+                            .foregroundStyle(ColorTokens.secondaryText)
                     }
                     Spacer()
                     Button {
@@ -192,7 +221,7 @@ public struct VideoHomeView: View {
                 if playlistManager.playlists.isEmpty {
                     Text("No local playlists yet. Tap + to create one.")
                         .font(CockpitTypography.caption)
-                        .foregroundStyle(ColorTokens.subtleGrey)
+                        .foregroundStyle(ColorTokens.secondaryText)
                 } else {
                     ForEach(playlistManager.playlists, id: \.id) { playlist in
                         HStack {
@@ -204,14 +233,14 @@ public struct VideoHomeView: View {
                                         .foregroundStyle(ColorTokens.cyanNeon)
                                     Text(playlist.name)
                                         .font(CockpitTypography.body)
-                                        .foregroundStyle(ColorTokens.coolWhite)
+                                        .foregroundStyle(ColorTokens.iceWhite)
                                     Spacer()
                                     Text("\(playlist.items.count)")
                                         .font(CockpitTypography.caption)
-                                        .foregroundStyle(ColorTokens.subtleGrey)
+                                        .foregroundStyle(ColorTokens.secondaryText)
                                     Image(systemName: "chevron.right")
                                         .font(.caption2)
-                                        .foregroundStyle(ColorTokens.subtleGrey)
+                                        .foregroundStyle(ColorTokens.secondaryText)
                                 }
                                 .padding(.vertical, 6)
                             }
@@ -235,9 +264,7 @@ public struct VideoHomeView: View {
     @ViewBuilder
     private var featuredSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Featured (YouTube Data API)")
-                .font(CockpitTypography.cardTitle)
-                .foregroundStyle(ColorTokens.coolWhite)
+            CockpitSectionHeader("Featured (YouTube Data API)", systemImage: "sparkles.tv")
 
             if !youtubeService.isConfigured {
                 EmptyStateView(
