@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Media Hub for Spotify, YouTube, and YouTube Music with honest capability reporting and deep-link fallback.
+/// Media Hub for Spotify, YouTube, and YouTube Music with in-app YouTube browser and external app handoff.
 public struct MediaView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var mediaCoordinator: MediaCoordinator
     @EnvironmentObject private var preferences: UserPreferences
 
     @State private var searchQuery = ""
+    @State private var inAppBrowserTarget: BrowserLaunchTarget?
 
     public init() {}
 
@@ -28,6 +29,9 @@ public struct MediaView: View {
             .cockpitBackground()
             .navigationTitle("Media")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(item: $inAppBrowserTarget) { target in
+                InAppYouTubeBrowserView(initialURL: target.url, screenTitle: target.title)
+            }
             .onAppear {
                 mediaCoordinator.refreshCapabilities()
             }
@@ -77,8 +81,8 @@ public struct MediaView: View {
                         .foregroundStyle(ColorTokens.coolWhite)
                     Spacer()
                     StatusBadge(
-                        installed ? "App Installed" : "Web Fallback",
-                        tone: installed ? .optimal : .neutral
+                        service == .spotify ? (installed ? "App Installed" : "Web Fallback") : "In-App Browser Ready",
+                        tone: (service != .spotify || installed) ? .optimal : .neutral
                     )
                 }
 
@@ -100,16 +104,37 @@ public struct MediaView: View {
                 }
 
                 HStack(spacing: 10) {
-                    Button {
-                        mediaCoordinator.openService(service)
-                    } label: {
-                        Label(installed ? "Open \(service.displayName)" : "Open Web", systemImage: "arrow.up.right.square")
+                    if service == .youtube || service == .youtubeMusic {
+                        Button {
+                            let targetURL = service == .youtube
+                                ? URL(string: "https://m.youtube.com")!
+                                : URL(string: "https://music.youtube.com")!
+                            inAppBrowserTarget = BrowserLaunchTarget(url: targetURL, title: service.displayName)
+                        } label: {
+                            Label("Open In-App Browser", systemImage: "safari.fill")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(ColorTokens.electricBlue)
+
+                        if installed {
+                            Button("External App") {
+                                mediaCoordinator.openService(service)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(ColorTokens.subtleGrey)
+                        }
+                    } else {
+                        Button {
+                            mediaCoordinator.openService(service)
+                        } label: {
+                            Label(installed ? "Open \(service.displayName)" : "Open Web", systemImage: "arrow.up.right.square")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(ColorTokens.electricBlue)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ColorTokens.electricBlue)
 
                     if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Button("Search Query") {
+                        Button("Search") {
                             launchSearch(for: service)
                         }
                         .buttonStyle(.bordered)
@@ -127,7 +152,7 @@ public struct MediaView: View {
                     Text("FaizDev Video")
                         .font(CockpitTypography.cardTitle)
                         .foregroundStyle(ColorTokens.coolWhite)
-                    Text("Official YouTube Data API search, embedded player, playlists, and AirPlay.")
+                    Text("In-app YouTube browser, official Data API search, embedded player, playlists & AirPlay.")
                         .font(CockpitTypography.caption)
                         .foregroundStyle(ColorTokens.subtleGrey)
                 }
@@ -145,13 +170,24 @@ public struct MediaView: View {
     private func launchSearch(for service: MediaServiceType) {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return }
+        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         switch service {
         case .spotify:
             mediaCoordinator.openSpotifySearch(query: query)
         case .youtube:
-            mediaCoordinator.openYouTubeSearchInApp(query: query)
+            if let url = URL(string: "https://m.youtube.com/results?search_query=\(encoded)") {
+                inAppBrowserTarget = BrowserLaunchTarget(url: url, title: "YouTube Search")
+            }
         case .youtubeMusic:
-            mediaCoordinator.openYouTubeMusicSearch(query: query)
+            if let url = URL(string: "https://music.youtube.com/search?q=\(encoded)") {
+                inAppBrowserTarget = BrowserLaunchTarget(url: url, title: "YouTube Music")
+            }
         }
     }
+}
+
+private struct BrowserLaunchTarget: Identifiable, Hashable {
+    let id = UUID()
+    let url: URL
+    let title: String
 }

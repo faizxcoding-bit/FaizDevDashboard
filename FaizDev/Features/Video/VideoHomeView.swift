@@ -18,6 +18,7 @@ public struct VideoHomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    inAppBrowserLaunchCard
                     searchEntryCard
                     recentlyWatchedSection
                     savedPlaylistsSection
@@ -56,6 +57,40 @@ public struct VideoHomeView: View {
             }
             .task {
                 await youtubeService.loadFeaturedIfConfigured()
+            }
+        }
+    }
+
+    private var inAppBrowserLaunchCard: some View {
+        GlassCard(padding: 14, glowColor: ColorTokens.cyanNeon, neonIntensity: .subtle) {
+            HStack(spacing: 12) {
+                Image(systemName: "safari.fill")
+                    .font(.title2)
+                    .foregroundStyle(ColorTokens.cyanNeon)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("YouTube Web Browser")
+                        .font(CockpitTypography.cardTitle)
+                        .foregroundStyle(ColorTokens.coolWhite)
+                    Text("Browse & watch YouTube directly inside FaizDev without leaving the dashboard.")
+                        .font(CockpitTypography.microLabel)
+                        .foregroundStyle(ColorTokens.subtleGrey)
+                }
+                Spacer()
+                NavigationLink {
+                    InAppYouTubeBrowserView(
+                        initialURL: URL(string: "https://m.youtube.com")!,
+                        screenTitle: "YouTube"
+                    )
+                } label: {
+                    Text("Open")
+                        .font(CockpitTypography.caption.weight(.bold))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(ColorTokens.electricBlue)
+                        .foregroundStyle(.white)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
     }
