@@ -1,0 +1,234 @@
+import SwiftUI
+
+/// FaizDev Video home hub: API search, featured API videos (when configured), watch history, and local playlists.
+public struct VideoHomeView: View {
+    @EnvironmentObject private var youtubeService: YouTubeService
+    @EnvironmentObject private var videoHistoryManager: VideoHistoryManager
+    @EnvironmentObject private var playlistManager: PlaylistManager
+
+    @State private var quickSearch = ""
+    @State private var navigateToSearch = false
+    @State private var showCreatePlaylist = false
+    @State private var confirmClearWatchHistory = false
+
+    public init() {}
+
+    public var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    searchEntryCard
+                    recentlyWatchedSection
+                    savedPlaylistsSection
+                    featuredSection
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+            .cockpitBackground()
+            .navigationTitle("FaizDev Video")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        VideoSettingsView()
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .foregroundStyle(ColorTokens.cyanNeon)
+                    }
+                }
+            }
+            .navigationDestination(isPresented: $navigateToSearch) {
+                YouTubeSearchView(initialQuery: quickSearch)
+            }
+            .sheet(isPresented: $showCreatePlaylist) {
+                CreatePlaylistSheet(playlistManager: playlistManager)
+            }
+            .confirmationDialog("Clear Watch History?", isPresented: $confirmClearWatchHistory, titleVisibility: .visible) {
+                Button("Clear Watch History", role: .destructive) {
+                    videoHistoryManager.clearWatchHistory()
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .task {
+                await youtubeService.loadFeaturedIfConfigured()
+            }
+        }
+    }
+
+    private var searchEntryCard: some View {
+        GlassCard(padding: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(ColorTokens.cyanNeon)
+                    TextField("Search YouTube via Official API...", text: $quickSearch)
+                        .foregroundStyle(ColorTokens.coolWhite)
+                        .submitLabel(.search)
+                        .onSubmit { navigateToSearch = true }
+                    Button("Search") {
+                        navigateToSearch = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(ColorTokens.electricBlue)
+                }
+
+                if !APIConfiguration.isYouTubeConfigured {
+                    Text("YouTube Data API key not configured. See Configuration Guide to enable live API search and featured videos.")
+                        .font(CockpitTypography.microLabel)
+                        .foregroundStyle(ColorTokens.statusWarning)
+                }
+            }
+        }
+    }
+
+    private var recentlyWatchedSection: some View {
+        GlassCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("Recently Watched", systemImage: "clock.fill")
+                        .font(CockpitTypography.cardTitle)
+                        .foregroundStyle(ColorTokens.coolWhite)
+                    Spacer()
+                    if !videoHistoryManager.watchHistory.isEmpty {
+                        Button("Clear") {
+                            confirmClearWatchHistory = true
+                        }
+                        .font(CockpitTypography.caption)
+                        .foregroundStyle(ColorTokens.statusCritical)
+                    }
+                }
+
+                if videoHistoryManager.watchHistory.isEmpty {
+                    Text("Videos you play in FaizDev Video appear here locally.")
+                        .font(CockpitTypography.caption)
+                        .foregroundStyle(ColorTokens.subtleGrey)
+                } else {
+                    ForEach(videoHistoryManager.watchHistory.prefix(6), id: \.videoId) { record in
+                        HStack {
+                            NavigationLink {
+                                YouTubePlayerView(video: record.toVideoItem())
+                            } label: {
+                                VideoThumbnailCard(video: record.toVideoItem()) {}
+                                    .allowsHitTesting(false)
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                videoHistoryManager.deleteWatchRecord(record)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(ColorTokens.subtleGrey)
+                            }
+                            .padding(.leading, 4)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var savedPlaylistsSection: some View {
+        GlassCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("Saved Local Playlists", systemImage: "list.bullet.rectangle.portrait")
+                            .font(CockpitTypography.cardTitle)
+                            .foregroundStyle(ColorTokens.coolWhite)
+                        Text("Personal playlists stored locally on this device")
+                            .font(CockpitTypography.microLabel)
+                            .foregroundStyle(ColorTokens.subtleGrey)
+                    }
+                    Spacer()
+                    Button {
+                        showCreatePlaylist = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(ColorTokens.cyanNeon)
+                    }
+                }
+
+                if playlistManager.playlists.isEmpty {
+                    Text("No local playlists yet. Tap + to create one.")
+                        .font(CockpitTypography.caption)
+                        .foregroundStyle(ColorTokens.subtleGrey)
+                } else {
+                    ForEach(playlistManager.playlists, id: \.id) { playlist in
+                        HStack {
+                            NavigationLink {
+                                PlaylistDetailView(playlist: playlist, playlistManager: playlistManager)
+                            } label: {
+                                HStack {
+                                    Image(systemName: "folder.fill")
+                                        .foregroundStyle(ColorTokens.cyanNeon)
+                                    Text(playlist.name)
+                                        .font(CockpitTypography.body)
+                                        .foregroundStyle(ColorTokens.coolWhite)
+                                    Spacer()
+                                    Text("\(playlist.items.count)")
+                                        .font(CockpitTypography.caption)
+                                        .foregroundStyle(ColorTokens.subtleGrey)
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption2)
+                                        .foregroundStyle(ColorTokens.subtleGrey)
+                                }
+                                .padding(.vertical, 6)
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                playlistManager.deletePlaylist(playlist)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.caption)
+                                    .foregroundStyle(ColorTokens.statusCritical)
+                            }
+                            .padding(.leading, 8)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var featuredSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Featured (YouTube Data API)")
+                .font(CockpitTypography.cardTitle)
+                .foregroundStyle(ColorTokens.coolWhite)
+
+            if !youtubeService.isConfigured {
+                EmptyStateView(
+                    title: "API Key Required for Featured & Search",
+                    message: "Configure YOUTUBE_API_KEY in Config/Secrets.xcconfig or set a backend proxy URL to load official YouTube videos.",
+                    systemImage: "key.fill"
+                )
+            } else if youtubeService.isLoadingFeatured {
+                LoadingStateView(message: "Loading featured videos...")
+            } else if let error = youtubeService.featuredError {
+                ErrorStateView(title: "Featured Unavailable", message: error) {
+                    Task { await youtubeService.loadFeaturedIfConfigured() }
+                }
+            } else if youtubeService.featuredVideos.isEmpty {
+                EmptyStateView(
+                    title: "No Featured Videos Loaded",
+                    message: "Search for a topic above or retry loading popular videos.",
+                    systemImage: "play.tv"
+                )
+            } else {
+                ForEach(youtubeService.featuredVideos) { video in
+                    NavigationLink {
+                        YouTubePlayerView(video: video)
+                    } label: {
+                        VideoThumbnailCard(video: video) {}
+                            .allowsHitTesting(false)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}

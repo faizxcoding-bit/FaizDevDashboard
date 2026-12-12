@@ -1,0 +1,63 @@
+workflows:
+  ios-unsigned-and-tests:
+    name: FaizDev Build & Tests (No Signing Required)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Run Unit and Integration Tests
+        script: |
+          SIM_ID=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
+          xcodebuild test \
+            -project FaizDevDashboard.xcodeproj \
+            -scheme FaizDev \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Build Unsigned Device Archive
+        script: |
+          xcodebuild build \
+            -project FaizDevDashboard.xcodeproj \
+            -scheme FaizDev \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/FaizDev.app build/ipa/Payload/
+          cd build/ipa && zip -r ../../FaizDev-unsigned.ipa Payload
+    artifacts:
+      - FaizDev-unsigned.ipa
+
+  ios-release-testflight:
+    name: FaizDev Signed Release -> TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: AppStoreConnectKey
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.faizdev.dashboard
+      vars:
+        XCODE_PROJECT: "FaizDevDashboard.xcodeproj"
+        XCODE_SCHEME: "FaizDev"
+      xcode: latest
+    scripts:
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+      - name: Build & Export IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

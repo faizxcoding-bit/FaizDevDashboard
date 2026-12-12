@@ -1,0 +1,974 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BF000000000000000000004C /* AppCoordinator.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000001 /* AppCoordinator.swift */; };
+		BF000000000000000000004D /* FaizDevApp.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000002 /* FaizDevApp.swift */; };
+		BF000000000000000000004E /* MainTabView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000003 /* MainTabView.swift */; };
+		BF000000000000000000004F /* CarPlaySceneDelegate.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000004 /* CarPlaySceneDelegate.swift */; };
+		BF0000000000000000000050 /* CarPlayVideoSceneDelegate.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000005 /* CarPlayVideoSceneDelegate.swift */; };
+		BF0000000000000000000051 /* ColorTokens.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000006 /* ColorTokens.swift */; };
+		BF0000000000000000000052 /* FormattingHelpers.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000007 /* FormattingHelpers.swift */; };
+		BF0000000000000000000053 /* MidnightTheme.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000008 /* MidnightTheme.swift */; };
+		BF0000000000000000000054 /* GlassCard.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000009 /* GlassCard.swift */; };
+		BF0000000000000000000055 /* MetricTile.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000000A /* MetricTile.swift */; };
+		BF0000000000000000000056 /* SplashView.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000000B /* SplashView.swift */; };
+		BF0000000000000000000057 /* StateViews.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000000C /* StateViews.swift */; };
+		BF0000000000000000000058 /* StatusBadge.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000000D /* StatusBadge.swift */; };
+		BF0000000000000000000059 /* Typography.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000000E /* Typography.swift */; };
+		BF000000000000000000005A /* CompassView.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000000F /* CompassView.swift */; };
+		BF000000000000000000005B /* DriveView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000010 /* DriveView.swift */; };
+		BF000000000000000000005C /* OBD2ScannerSheet.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000011 /* OBD2ScannerSheet.swift */; };
+		BF000000000000000000005D /* TripHistoryView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000012 /* TripHistoryView.swift */; };
+		BF000000000000000000005E /* ClockDateCardView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000013 /* ClockDateCardView.swift */; };
+		BF000000000000000000005F /* CompassSummaryCardView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000014 /* CompassSummaryCardView.swift */; };
+		BF0000000000000000000060 /* HomeDashboardView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000015 /* HomeDashboardView.swift */; };
+		BF0000000000000000000061 /* SpeedometerClusterView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000016 /* SpeedometerClusterView.swift */; };
+		BF0000000000000000000062 /* TripSummaryCardView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000017 /* TripSummaryCardView.swift */; };
+		BF0000000000000000000063 /* WeatherSummaryCardView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000018 /* WeatherSummaryCardView.swift */; };
+		BF0000000000000000000064 /* MediaView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000019 /* MediaView.swift */; };
+		BF0000000000000000000065 /* SettingsView.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000001A /* SettingsView.swift */; };
+		BF0000000000000000000066 /* AirPlayRoutePickerView.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000001B /* AirPlayRoutePickerView.swift */; };
+		BF0000000000000000000067 /* PlaylistViews.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000001C /* PlaylistViews.swift */; };
+		BF0000000000000000000068 /* VideoHomeView.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000001D /* VideoHomeView.swift */; };
+		BF0000000000000000000069 /* VideoSettingsView.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000001E /* VideoSettingsView.swift */; };
+		BF000000000000000000006A /* VideoThumbnailCard.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000001F /* VideoThumbnailCard.swift */; };
+		BF000000000000000000006B /* YouTubePlayerView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000020 /* YouTubePlayerView.swift */; };
+		BF000000000000000000006C /* YouTubeSearchView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000021 /* YouTubeSearchView.swift */; };
+		BF000000000000000000006D /* LocationSearchSheet.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000022 /* LocationSearchSheet.swift */; };
+		BF000000000000000000006E /* WeatherView.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000023 /* WeatherView.swift */; };
+		BF000000000000000000006F /* MediaModels.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000024 /* MediaModels.swift */; };
+		BF0000000000000000000070 /* SpeedUnit.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000025 /* SpeedUnit.swift */; };
+		BF0000000000000000000071 /* TripRecord.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000026 /* TripRecord.swift */; };
+		BF0000000000000000000072 /* UserPreferences.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000027 /* UserPreferences.swift */; };
+		BF0000000000000000000073 /* VideoModels.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000028 /* VideoModels.swift */; };
+		BF0000000000000000000074 /* WeatherModels.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000029 /* WeatherModels.swift */; };
+		BF0000000000000000000075 /* APIConfiguration.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000002A /* APIConfiguration.swift */; };
+		BF0000000000000000000076 /* CompassManager.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000002B /* CompassManager.swift */; };
+		BF0000000000000000000077 /* LiveActivityManager.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000002C /* LiveActivityManager.swift */; };
+		BF0000000000000000000078 /* LocationCoordinator.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000002D /* LocationCoordinator.swift */; };
+		BF0000000000000000000079 /* MediaCoordinator.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000002E /* MediaCoordinator.swift */; };
+		BF000000000000000000007A /* OBD2Service.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000002F /* OBD2Service.swift */; };
+		BF000000000000000000007B /* PermissionManager.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000030 /* PermissionManager.swift */; };
+		BF000000000000000000007C /* PersistenceStore.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000031 /* PersistenceStore.swift */; };
+		BF000000000000000000007D /* PlaylistManager.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000032 /* PlaylistManager.swift */; };
+		BF000000000000000000007E /* SpeedManager.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000033 /* SpeedManager.swift */; };
+		BF000000000000000000007F /* TripManager.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000034 /* TripManager.swift */; };
+		BF0000000000000000000080 /* VideoHistoryManager.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000035 /* VideoHistoryManager.swift */; };
+		BF0000000000000000000081 /* WeatherServiceManager.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000036 /* WeatherServiceManager.swift */; };
+		BF0000000000000000000082 /* YouTubeService.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000037 /* YouTubeService.swift */; };
+		BF0000000000000000000083 /* TripActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000040 /* TripActivityAttributes.swift */; };
+		BF0000000000000000000084 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000041 /* Assets.xcassets */; };
+		BF0000000000000000000085 /* FaizDevWidgets.appex */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000049 /* FaizDevWidgets.appex */; settings = { ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BF0000000000000000000086 /* FaizDevWidgets.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000003F /* FaizDevWidgets.swift */; };
+		BF0000000000000000000087 /* TripActivityAttributes.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000040 /* TripActivityAttributes.swift */; };
+		BF0000000000000000000088 /* SpeedUnit.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000025 /* SpeedUnit.swift */; };
+		BF0000000000000000000089 /* UserPreferences.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000027 /* UserPreferences.swift */; };
+		BF000000000000000000008A /* MediaModels.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000024 /* MediaModels.swift */; };
+		BF000000000000000000008B /* TripRecord.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000026 /* TripRecord.swift */; };
+		BF000000000000000000008C /* WeatherModels.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000029 /* WeatherModels.swift */; };
+		BF000000000000000000008D /* VideoModels.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000028 /* VideoModels.swift */; };
+		BF000000000000000000008E /* PersistenceStore.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000031 /* PersistenceStore.swift */; };
+		BF000000000000000000008F /* FormattingHelpers.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000007 /* FormattingHelpers.swift */; };
+		BF0000000000000000000090 /* CompassAndCarPlayPolicyTests.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000003A /* CompassAndCarPlayPolicyTests.swift */; };
+		BF0000000000000000000091 /* OBD2ParserTests.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000003B /* OBD2ParserTests.swift */; };
+		BF0000000000000000000092 /* SpeedValidationTests.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000003C /* SpeedValidationTests.swift */; };
+		BF0000000000000000000093 /* TripCalculationTests.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000003D /* TripCalculationTests.swift */; };
+		BF0000000000000000000094 /* YouTubeModelAndQuotaTests.swift */ = {isa = PBXBuildFile; fileRef = FR000000000000000000003E /* YouTubeModelAndQuotaTests.swift */; };
+		BF0000000000000000000095 /* LocalPersistenceIntegrationTests.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000038 /* LocalPersistenceIntegrationTests.swift */; };
+		BF0000000000000000000096 /* SpeedSourceAndWidgetSnapshotTests.swift */ = {isa = PBXBuildFile; fileRef = FR0000000000000000000039 /* SpeedSourceAndWidgetSnapshotTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		PX00000000000000000000AD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = PJ0000000000000000000097 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = TG000000000000000000009D;
+			remoteInfo = FaizDevWidgets;
+		};
+		PX00000000000000000000AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = PJ0000000000000000000097 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = TG000000000000000000009C;
+			remoteInfo = FaizDev;
+		};
+		PX00000000000000000000B1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = PJ0000000000000000000097 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = TG000000000000000000009C;
+			remoteInfo = FaizDev;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CP00000000000000000000A3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BF0000000000000000000085 /* FaizDevWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		FR0000000000000000000001 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppCoordinator.swift"; path = "FaizDev/App/AppCoordinator.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000002 /* FaizDevApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FaizDevApp.swift"; path = "FaizDev/App/FaizDevApp.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000003 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MainTabView.swift"; path = "FaizDev/App/MainTabView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000004 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarPlaySceneDelegate.swift"; path = "FaizDev/CarPlay/CarPlaySceneDelegate.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000005 /* CarPlayVideoSceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarPlayVideoSceneDelegate.swift"; path = "FaizDev/CarPlay/CarPlayVideoSceneDelegate.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000006 /* ColorTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ColorTokens.swift"; path = "FaizDev/Design/ColorTokens.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000007 /* FormattingHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FormattingHelpers.swift"; path = "FaizDev/Design/FormattingHelpers.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000008 /* MidnightTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MidnightTheme.swift"; path = "FaizDev/Design/MidnightTheme.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000009 /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GlassCard.swift"; path = "FaizDev/Design/ReusableComponents/GlassCard.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000000A /* MetricTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MetricTile.swift"; path = "FaizDev/Design/ReusableComponents/MetricTile.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000000B /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SplashView.swift"; path = "FaizDev/Design/ReusableComponents/SplashView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000000C /* StateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StateViews.swift"; path = "FaizDev/Design/ReusableComponents/StateViews.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000000D /* StatusBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StatusBadge.swift"; path = "FaizDev/Design/ReusableComponents/StatusBadge.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000000E /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Typography.swift"; path = "FaizDev/Design/Typography.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000000F /* CompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CompassView.swift"; path = "FaizDev/Features/Compass/CompassView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000010 /* DriveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DriveView.swift"; path = "FaizDev/Features/Drive/DriveView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000011 /* OBD2ScannerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OBD2ScannerSheet.swift"; path = "FaizDev/Features/Drive/OBD2ScannerSheet.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000012 /* TripHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TripHistoryView.swift"; path = "FaizDev/Features/Drive/TripHistoryView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000013 /* ClockDateCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ClockDateCardView.swift"; path = "FaizDev/Features/Home/ClockDateCardView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000014 /* CompassSummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CompassSummaryCardView.swift"; path = "FaizDev/Features/Home/CompassSummaryCardView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000015 /* HomeDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomeDashboardView.swift"; path = "FaizDev/Features/Home/HomeDashboardView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000016 /* SpeedometerClusterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeedometerClusterView.swift"; path = "FaizDev/Features/Home/SpeedometerClusterView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000017 /* TripSummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TripSummaryCardView.swift"; path = "FaizDev/Features/Home/TripSummaryCardView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000018 /* WeatherSummaryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WeatherSummaryCardView.swift"; path = "FaizDev/Features/Home/WeatherSummaryCardView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000019 /* MediaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MediaView.swift"; path = "FaizDev/Features/Media/MediaView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000001A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "FaizDev/Features/Settings/SettingsView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000001B /* AirPlayRoutePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AirPlayRoutePickerView.swift"; path = "FaizDev/Features/Video/AirPlayRoutePickerView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000001C /* PlaylistViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlaylistViews.swift"; path = "FaizDev/Features/Video/PlaylistViews.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000001D /* VideoHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VideoHomeView.swift"; path = "FaizDev/Features/Video/VideoHomeView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000001E /* VideoSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VideoSettingsView.swift"; path = "FaizDev/Features/Video/VideoSettingsView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000001F /* VideoThumbnailCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VideoThumbnailCard.swift"; path = "FaizDev/Features/Video/VideoThumbnailCard.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000020 /* YouTubePlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerView.swift"; path = "FaizDev/Features/Video/YouTubePlayerView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000021 /* YouTubeSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeSearchView.swift"; path = "FaizDev/Features/Video/YouTubeSearchView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000022 /* LocationSearchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocationSearchSheet.swift"; path = "FaizDev/Features/Weather/LocationSearchSheet.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000023 /* WeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WeatherView.swift"; path = "FaizDev/Features/Weather/WeatherView.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000024 /* MediaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MediaModels.swift"; path = "FaizDev/Models/MediaModels.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000025 /* SpeedUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeedUnit.swift"; path = "FaizDev/Models/SpeedUnit.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000026 /* TripRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TripRecord.swift"; path = "FaizDev/Models/TripRecord.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000027 /* UserPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "UserPreferences.swift"; path = "FaizDev/Models/UserPreferences.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000028 /* VideoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VideoModels.swift"; path = "FaizDev/Models/VideoModels.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000029 /* WeatherModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WeatherModels.swift"; path = "FaizDev/Models/WeatherModels.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000002A /* APIConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "APIConfiguration.swift"; path = "FaizDev/Services/APIConfiguration.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000002B /* CompassManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CompassManager.swift"; path = "FaizDev/Services/CompassManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000002C /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveActivityManager.swift"; path = "FaizDev/Services/LiveActivityManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000002D /* LocationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocationCoordinator.swift"; path = "FaizDev/Services/LocationCoordinator.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000002E /* MediaCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MediaCoordinator.swift"; path = "FaizDev/Services/MediaCoordinator.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000002F /* OBD2Service.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OBD2Service.swift"; path = "FaizDev/Services/OBD2Service.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000030 /* PermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PermissionManager.swift"; path = "FaizDev/Services/PermissionManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000031 /* PersistenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PersistenceStore.swift"; path = "FaizDev/Services/PersistenceStore.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000032 /* PlaylistManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlaylistManager.swift"; path = "FaizDev/Services/PlaylistManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000033 /* SpeedManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeedManager.swift"; path = "FaizDev/Services/SpeedManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000034 /* TripManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TripManager.swift"; path = "FaizDev/Services/TripManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000035 /* VideoHistoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VideoHistoryManager.swift"; path = "FaizDev/Services/VideoHistoryManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000036 /* WeatherServiceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WeatherServiceManager.swift"; path = "FaizDev/Services/WeatherServiceManager.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000037 /* YouTubeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeService.swift"; path = "FaizDev/Services/YouTubeService.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000038 /* LocalPersistenceIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocalPersistenceIntegrationTests.swift"; path = "FaizDev/Tests/IntegrationTests/LocalPersistenceIntegrationTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000039 /* SpeedSourceAndWidgetSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeedSourceAndWidgetSnapshotTests.swift"; path = "FaizDev/Tests/IntegrationTests/SpeedSourceAndWidgetSnapshotTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000003A /* CompassAndCarPlayPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CompassAndCarPlayPolicyTests.swift"; path = "FaizDev/Tests/UnitTests/CompassAndCarPlayPolicyTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000003B /* OBD2ParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OBD2ParserTests.swift"; path = "FaizDev/Tests/UnitTests/OBD2ParserTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000003C /* SpeedValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeedValidationTests.swift"; path = "FaizDev/Tests/UnitTests/SpeedValidationTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000003D /* TripCalculationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TripCalculationTests.swift"; path = "FaizDev/Tests/UnitTests/TripCalculationTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000003E /* YouTubeModelAndQuotaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeModelAndQuotaTests.swift"; path = "FaizDev/Tests/UnitTests/YouTubeModelAndQuotaTests.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR000000000000000000003F /* FaizDevWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FaizDevWidgets.swift"; path = "FaizDev/Widgets/FaizDevWidgets.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000040 /* TripActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TripActivityAttributes.swift"; path = "FaizDev/Widgets/TripActivityAttributes.swift"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000041 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "FaizDev/Resources/Assets.xcassets"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000042 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "FaizDev/Resources/Info.plist"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000043 /* Widgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Widgets-Info.plist"; path = "FaizDev/Resources/Widgets-Info.plist"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000044 /* FaizDev.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "FaizDev.entitlements"; path = "FaizDev/Resources/Entitlements/FaizDev.entitlements"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000045 /* FaizDevWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "FaizDevWidgets.entitlements"; path = "FaizDev/Resources/Entitlements/FaizDevWidgets.entitlements"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000046 /* Secrets.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Secrets.xcconfig.example"; path = "Config/Secrets.xcconfig.example"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000047 /* CONFIGURATION_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = "CONFIGURATION_GUIDE.md"; path = "CONFIGURATION_GUIDE.md"; sourceTree = "SOURCE_ROOT"; };
+		FR0000000000000000000048 /* FaizDev.app */ = {isa = PBXFileReference; lastKnownFileType = wrapper.application; name = "FaizDev.app"; path = "FaizDev.app"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+		FR0000000000000000000049 /* FaizDevWidgets.appex */ = {isa = PBXFileReference; lastKnownFileType = wrapper.app-extension; name = "FaizDevWidgets.appex"; path = "FaizDevWidgets.appex"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+		FR000000000000000000004A /* FaizDevTests.xctest */ = {isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; name = "FaizDevTests.xctest"; path = "FaizDevTests.xctest"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+		FR000000000000000000004B /* FaizDevIntegrationTests.xctest */ = {isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; name = "FaizDevIntegrationTests.xctest"; path = "FaizDevIntegrationTests.xctest"; sourceTree = "BUILT_PRODUCTS_DIR"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FP00000000000000000000A1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FP00000000000000000000A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FP00000000000000000000A8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FP00000000000000000000AB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		GR0000000000000000000098 = {
+			isa = PBXGroup;
+			children = (
+				GR000000000000000000009A /* FaizDev */,
+				GR000000000000000000009B /* Config */,
+				FR0000000000000000000047 /* CONFIGURATION_GUIDE.md */,
+				GR0000000000000000000099 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		GR000000000000000000009A /* FaizDev */ = {
+			isa = PBXGroup;
+			children = (
+				GR00000000000000000000C2,
+				GR00000000000000000000C3,
+				GR00000000000000000000C4,
+				GR00000000000000000000C5,
+				GR00000000000000000000C6,
+				GR00000000000000000000C7,
+				GR00000000000000000000C8,
+				GR00000000000000000000C9,
+				GR00000000000000000000CA,
+				GR00000000000000000000CB,
+				GR00000000000000000000CC,
+				GR00000000000000000000CD,
+				GR00000000000000000000CE,
+				GR00000000000000000000CF,
+				GR00000000000000000000D0,
+				GR00000000000000000000D1,
+				GR00000000000000000000D2,
+			);
+			name = FaizDev;
+			sourceTree = "<group>";
+		};
+		GR000000000000000000009B /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000046 /* Secrets.xcconfig.example */,
+			);
+			name = Config;
+			sourceTree = "<group>";
+		};
+		GR0000000000000000000099 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000048 /* FaizDev.app */,
+				FR0000000000000000000049 /* FaizDevWidgets.appex */,
+				FR000000000000000000004A /* FaizDevTests.xctest */,
+				FR000000000000000000004B /* FaizDevIntegrationTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C2 /* FaizDev/App */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000001,
+				FR0000000000000000000002,
+				FR0000000000000000000003,
+			);
+			name = "FaizDev/App";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C3 /* FaizDev/CarPlay */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000004,
+				FR0000000000000000000005,
+			);
+			name = "FaizDev/CarPlay";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C4 /* FaizDev/Design */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000006,
+				FR0000000000000000000007,
+				FR0000000000000000000008,
+				FR000000000000000000000E,
+			);
+			name = "FaizDev/Design";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C5 /* FaizDev/Design/ReusableComponents */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000009,
+				FR000000000000000000000A,
+				FR000000000000000000000B,
+				FR000000000000000000000C,
+				FR000000000000000000000D,
+			);
+			name = "FaizDev/Design/ReusableComponents";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C6 /* FaizDev/Features/Compass */ = {
+			isa = PBXGroup;
+			children = (
+				FR000000000000000000000F,
+			);
+			name = "FaizDev/Features/Compass";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C7 /* FaizDev/Features/Drive */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000010,
+				FR0000000000000000000011,
+				FR0000000000000000000012,
+			);
+			name = "FaizDev/Features/Drive";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C8 /* FaizDev/Features/Home */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000013,
+				FR0000000000000000000014,
+				FR0000000000000000000015,
+				FR0000000000000000000016,
+				FR0000000000000000000017,
+				FR0000000000000000000018,
+			);
+			name = "FaizDev/Features/Home";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000C9 /* FaizDev/Features/Media */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000019,
+			);
+			name = "FaizDev/Features/Media";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000CA /* FaizDev/Features/Settings */ = {
+			isa = PBXGroup;
+			children = (
+				FR000000000000000000001A,
+			);
+			name = "FaizDev/Features/Settings";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000CB /* FaizDev/Features/Video */ = {
+			isa = PBXGroup;
+			children = (
+				FR000000000000000000001B,
+				FR000000000000000000001C,
+				FR000000000000000000001D,
+				FR000000000000000000001E,
+				FR000000000000000000001F,
+				FR0000000000000000000020,
+				FR0000000000000000000021,
+			);
+			name = "FaizDev/Features/Video";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000CC /* FaizDev/Features/Weather */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000022,
+				FR0000000000000000000023,
+			);
+			name = "FaizDev/Features/Weather";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000CD /* FaizDev/Models */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000024,
+				FR0000000000000000000025,
+				FR0000000000000000000026,
+				FR0000000000000000000027,
+				FR0000000000000000000028,
+				FR0000000000000000000029,
+			);
+			name = "FaizDev/Models";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000CE /* FaizDev/Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000041,
+				FR0000000000000000000042,
+				FR0000000000000000000043,
+				FR0000000000000000000044,
+				FR0000000000000000000045,
+			);
+			name = "FaizDev/Resources";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000CF /* FaizDev/Services */ = {
+			isa = PBXGroup;
+			children = (
+				FR000000000000000000002A,
+				FR000000000000000000002B,
+				FR000000000000000000002C,
+				FR000000000000000000002D,
+				FR000000000000000000002E,
+				FR000000000000000000002F,
+				FR0000000000000000000030,
+				FR0000000000000000000031,
+				FR0000000000000000000032,
+				FR0000000000000000000033,
+				FR0000000000000000000034,
+				FR0000000000000000000035,
+				FR0000000000000000000036,
+				FR0000000000000000000037,
+			);
+			name = "FaizDev/Services";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000D0 /* FaizDev/Tests/IntegrationTests */ = {
+			isa = PBXGroup;
+			children = (
+				FR0000000000000000000038,
+				FR0000000000000000000039,
+			);
+			name = "FaizDev/Tests/IntegrationTests";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000D1 /* FaizDev/Tests/UnitTests */ = {
+			isa = PBXGroup;
+			children = (
+				FR000000000000000000003A,
+				FR000000000000000000003B,
+				FR000000000000000000003C,
+				FR000000000000000000003D,
+				FR000000000000000000003E,
+			);
+			name = "FaizDev/Tests/UnitTests";
+			sourceTree = "<group>";
+		};
+		GR00000000000000000000D2 /* FaizDev/Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				FR000000000000000000003F,
+				FR0000000000000000000040,
+			);
+			name = "FaizDev/Widgets";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		TG000000000000000000009C /* FaizDev */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL00000000000000000000B4 /* Build configuration list for PBXNativeTarget "FaizDev" */;
+			buildPhases = (
+				SP00000000000000000000A0 /* Sources */,
+				FP00000000000000000000A1 /* Frameworks */,
+				RP00000000000000000000A2 /* Resources */,
+				CP00000000000000000000A3 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DP00000000000000000000AE /* PBXTargetDependency */,
+			);
+			name = FaizDev;
+			productName = FaizDev;
+			productReference = FR0000000000000000000048 /* FaizDev.app */;
+			productType = "com.apple.product-type.application";
+		};
+		TG000000000000000000009D /* FaizDevWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL00000000000000000000B5 /* Build configuration list for PBXNativeTarget "FaizDevWidgets" */;
+			buildPhases = (
+				SP00000000000000000000A4 /* Sources */,
+				FP00000000000000000000A5 /* Frameworks */,
+				RP00000000000000000000A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FaizDevWidgets;
+			productName = FaizDevWidgets;
+			productReference = FR0000000000000000000049 /* FaizDevWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		TG000000000000000000009E /* FaizDevTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL00000000000000000000B6 /* Build configuration list for PBXNativeTarget "FaizDevTests" */;
+			buildPhases = (
+				SP00000000000000000000A7 /* Sources */,
+				FP00000000000000000000A8 /* Frameworks */,
+				RP00000000000000000000A9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DP00000000000000000000B0 /* PBXTargetDependency */,
+			);
+			name = FaizDevTests;
+			productName = FaizDevTests;
+			productReference = FR000000000000000000004A /* FaizDevTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		TG000000000000000000009F /* FaizDevIntegrationTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CL00000000000000000000B7 /* Build configuration list for PBXNativeTarget "FaizDevIntegrationTests" */;
+			buildPhases = (
+				SP00000000000000000000AA /* Sources */,
+				FP00000000000000000000AB /* Frameworks */,
+				RP00000000000000000000AC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DP00000000000000000000B2 /* PBXTargetDependency */,
+			);
+			name = FaizDevIntegrationTests;
+			productName = FaizDevIntegrationTests;
+			productReference = FR000000000000000000004B /* FaizDevIntegrationTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PJ0000000000000000000097 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					TG000000000000000000009C = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					TG000000000000000000009D = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					TG000000000000000000009E = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = TG000000000000000000009C;
+					};
+					TG000000000000000000009F = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = TG000000000000000000009C;
+					};
+				};
+			};
+			buildConfigurationList = CL00000000000000000000B3 /* Build configuration list for PBXProject "FaizDevDashboard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = GR0000000000000000000098;
+			productRefGroup = GR0000000000000000000099 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				TG000000000000000000009C /* FaizDev */,
+				TG000000000000000000009D /* FaizDevWidgets */,
+				TG000000000000000000009E /* FaizDevTests */,
+				TG000000000000000000009F /* FaizDevIntegrationTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		RP00000000000000000000A2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF0000000000000000000084,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		RP00000000000000000000A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		RP00000000000000000000A9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		RP00000000000000000000AC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		SP00000000000000000000A0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF000000000000000000004C,
+				BF000000000000000000004D,
+				BF000000000000000000004E,
+				BF000000000000000000004F,
+				BF0000000000000000000050,
+				BF0000000000000000000051,
+				BF0000000000000000000052,
+				BF0000000000000000000053,
+				BF0000000000000000000054,
+				BF0000000000000000000055,
+				BF0000000000000000000056,
+				BF0000000000000000000057,
+				BF0000000000000000000058,
+				BF0000000000000000000059,
+				BF000000000000000000005A,
+				BF000000000000000000005B,
+				BF000000000000000000005C,
+				BF000000000000000000005D,
+				BF000000000000000000005E,
+				BF000000000000000000005F,
+				BF0000000000000000000060,
+				BF0000000000000000000061,
+				BF0000000000000000000062,
+				BF0000000000000000000063,
+				BF0000000000000000000064,
+				BF0000000000000000000065,
+				BF0000000000000000000066,
+				BF0000000000000000000067,
+				BF0000000000000000000068,
+				BF0000000000000000000069,
+				BF000000000000000000006A,
+				BF000000000000000000006B,
+				BF000000000000000000006C,
+				BF000000000000000000006D,
+				BF000000000000000000006E,
+				BF000000000000000000006F,
+				BF0000000000000000000070,
+				BF0000000000000000000071,
+				BF0000000000000000000072,
+				BF0000000000000000000073,
+				BF0000000000000000000074,
+				BF0000000000000000000075,
+				BF0000000000000000000076,
+				BF0000000000000000000077,
+				BF0000000000000000000078,
+				BF0000000000000000000079,
+				BF000000000000000000007A,
+				BF000000000000000000007B,
+				BF000000000000000000007C,
+				BF000000000000000000007D,
+				BF000000000000000000007E,
+				BF000000000000000000007F,
+				BF0000000000000000000080,
+				BF0000000000000000000081,
+				BF0000000000000000000082,
+				BF0000000000000000000083,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		SP00000000000000000000A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF0000000000000000000086,
+				BF0000000000000000000087,
+				BF0000000000000000000088,
+				BF0000000000000000000089,
+				BF000000000000000000008A,
+				BF000000000000000000008B,
+				BF000000000000000000008C,
+				BF000000000000000000008D,
+				BF000000000000000000008E,
+				BF000000000000000000008F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		SP00000000000000000000A7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF0000000000000000000090,
+				BF0000000000000000000091,
+				BF0000000000000000000092,
+				BF0000000000000000000093,
+				BF0000000000000000000094,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		SP00000000000000000000AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF0000000000000000000095,
+				BF0000000000000000000096,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DP00000000000000000000AE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = TG000000000000000000009D /* FaizDevWidgets */;
+			targetProxy = PX00000000000000000000AD /* PBXContainerItemProxy */;
+		};
+		DP00000000000000000000B0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = TG000000000000000000009C /* FaizDev */;
+			targetProxy = PX00000000000000000000AF /* PBXContainerItemProxy */;
+		};
+		DP00000000000000000000B2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = TG000000000000000000009C /* FaizDev */;
+			targetProxy = PX00000000000000000000B1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BC00000000000000000000B8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		BC00000000000000000000B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.9;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BC00000000000000000000BA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = FaizDev/Resources/Entitlements/FaizDev.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FaizDev/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BC00000000000000000000BB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = FaizDev/Resources/Entitlements/FaizDev.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FaizDev/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BC00000000000000000000BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FaizDev/Resources/Entitlements/FaizDevWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "FaizDev/Resources/Widgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BC00000000000000000000BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FaizDev/Resources/Entitlements/FaizDevWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "FaizDev/Resources/Widgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BC00000000000000000000BE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FaizDev.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaizDev";
+			};
+			name = Debug;
+		};
+		BC00000000000000000000BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FaizDev.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaizDev";
+			};
+			name = Release;
+		};
+		BC00000000000000000000C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard.integrationtests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FaizDev.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaizDev";
+			};
+			name = Debug;
+		};
+		BC00000000000000000000C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.faizdev.dashboard.integrationtests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FaizDev.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaizDev";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CL00000000000000000000B3 /* Build configuration list for PBXProject "FaizDevDashboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC00000000000000000000B8 /* Debug */,
+				BC00000000000000000000B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL00000000000000000000B4 /* Build configuration list for PBXNativeTarget "FaizDev" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC00000000000000000000BA /* Debug */,
+				BC00000000000000000000BB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL00000000000000000000B5 /* Build configuration list for PBXNativeTarget "FaizDevWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC00000000000000000000BC /* Debug */,
+				BC00000000000000000000BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL00000000000000000000B6 /* Build configuration list for PBXNativeTarget "FaizDevTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC00000000000000000000BE /* Debug */,
+				BC00000000000000000000BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CL00000000000000000000B7 /* Build configuration list for PBXNativeTarget "FaizDevIntegrationTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC00000000000000000000C0 /* Debug */,
+				BC00000000000000000000C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = PJ0000000000000000000097 /* Project object */;
+}
