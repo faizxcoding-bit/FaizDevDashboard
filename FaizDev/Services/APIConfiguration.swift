@@ -21,7 +21,6 @@ public enum KeychainSecretStore {
 
         var insertQuery = query
         insertQuery[kSecValueData as String] = data
-        insertQuery[kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock] = nil
         insertQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         SecItemAdd(insertQuery as CFDictionary, nil)
     }
