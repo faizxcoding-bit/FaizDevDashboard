@@ -1,0 +1,109 @@
+name: FaizDev Dashboard iOS CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_unsigned_ipa:
+        description: "Also build an unsigned .ipa artifact for Windows sideloading"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  build-and-test-simulator:
+    name: Build & Run Tests (macOS Simulator)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest available Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Using Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Pick available iPhone Simulator
+        id: sim
+        run: |
+          SIM_ID=$(xcrun simctl list devices available | grep -E "iPhone (16|15)" | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
+          if [ -z "$SIM_ID" ]; then
+            SIM_ID=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
+          fi
+          echo "Using Simulator ID: $SIM_ID"
+          echo "id=$SIM_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build and Run Unit & Integration Tests
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_PROXY_URL: ${{ secrets.YOUTUBE_PROXY_URL }}
+        run: |
+          xcodebuild test \
+            -project FaizDevDashboard.xcodeproj \
+            -scheme FaizDev \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.id }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            YOUTUBE_API_KEY="$YOUTUBE_API_KEY" \
+            YOUTUBE_PROXY_URL="$YOUTUBE_PROXY_URL" \
+            | tee xcodebuild-test.log
+
+      - name: Upload Test Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-test-log
+          path: xcodebuild-test.log
+
+  build-unsigned-ipa:
+    name: Build Unsigned .ipa Artifact (iOS Device)
+    runs-on: macos-15
+    needs: build-and-test-simulator
+    if: github.event_name == 'workflow_dispatch' && inputs.build_unsigned_ipa || github.event_name == 'push'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest available Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+
+      - name: Build Unsigned iOS App Bundle
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_PROXY_URL: ${{ secrets.YOUTUBE_PROXY_URL }}
+        run: |
+          xcodebuild build \
+            -project FaizDevDashboard.xcodeproj \
+            -scheme FaizDev \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            YOUTUBE_API_KEY="$YOUTUBE_API_KEY" \
+            YOUTUBE_PROXY_URL="$YOUTUBE_PROXY_URL"
+
+      - name: Package Unsigned .ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/FaizDev.app build/ipa/Payload/
+          cd build/ipa
+          zip -r ../FaizDev-unsigned.ipa Payload
+
+      - name: Upload Unsigned .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FaizDev-unsigned-ipa
+          path: build/FaizDev-unsigned.ipa
+          retention-days: 30
