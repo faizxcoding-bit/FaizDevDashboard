@@ -6,6 +6,7 @@ public struct SpeedometerClusterView: View {
     @ObservedObject var locationCoordinator: LocationCoordinator
     @ObservedObject var preferences: UserPreferences
     let compact: Bool
+    let expandVertically: Bool
     let onRequestPermission: (() -> Void)?
 
     public init(
@@ -13,12 +14,14 @@ public struct SpeedometerClusterView: View {
         locationCoordinator: LocationCoordinator,
         preferences: UserPreferences,
         compact: Bool = false,
+        expandVertically: Bool = false,
         onRequestPermission: (() -> Void)? = nil
     ) {
         self.speedManager = speedManager
         self.locationCoordinator = locationCoordinator
         self.preferences = preferences
         self.compact = compact
+        self.expandVertically = expandVertically
         self.onRequestPermission = onRequestPermission
     }
 
@@ -65,6 +68,10 @@ public struct SpeedometerClusterView: View {
                         .foregroundStyle(ColorTokens.subtleGrey)
                 }
 
+                if expandVertically {
+                    Spacer(minLength: 0)
+                }
+
                 VStack(spacing: 2) {
                     Text(displayedSpeedText)
                         .font(compact ? CockpitTypography.speedometerCompact : CockpitTypography.speedometerHero)
@@ -77,6 +84,10 @@ public struct SpeedometerClusterView: View {
                         .foregroundStyle(ColorTokens.cyanNeon)
                 }
                 .padding(.vertical, compact ? 4 : 8)
+
+                if expandVertically {
+                    Spacer(minLength: 0)
+                }
 
                 if let warning = speedManager.accuracyWarning {
                     HStack(spacing: 6) {

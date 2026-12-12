@@ -3,23 +3,25 @@ import SwiftUI
 /// Reusable Compass summary card driven by real CoreLocation/CoreMotion heading sensors.
 public struct CompassSummaryCardView: View {
     @ObservedObject var compassManager: CompassManager
+    let compact: Bool
     let onTap: () -> Void
 
-    public init(compassManager: CompassManager, onTap: @escaping () -> Void) {
+    public init(compassManager: CompassManager, compact: Bool = false, onTap: @escaping () -> Void) {
         self.compassManager = compassManager
+        self.compact = compact
         self.onTap = onTap
     }
 
     public var body: some View {
         Button(action: onTap) {
-            GlassCard(padding: 14) {
-                HStack(spacing: 12) {
+            GlassCard(cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
+                HStack(spacing: compact ? 10 : 12) {
                     ZStack {
                         Circle()
                             .strokeBorder(ColorTokens.cyanNeon.opacity(0.35), lineWidth: 2)
-                            .frame(width: 48, height: 48)
+                            .frame(width: compact ? 38 : 48, height: compact ? 38 : 48)
                         Image(systemName: "location.north.fill")
-                            .font(.title3)
+                            .font(compact ? .body : .title3)
                             .foregroundStyle(compassManager.headingDegrees == nil ? ColorTokens.mutedSlate : ColorTokens.cyanNeon)
                             .rotationEffect(.degrees(compassManager.headingDegrees ?? 0))
                             .animation(.easeOut(duration: 0.25), value: compassManager.headingDegrees)
@@ -27,23 +29,27 @@ public struct CompassSummaryCardView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Compass")
-                            .font(CockpitTypography.caption)
+                            .font(CockpitTypography.microLabel)
                             .foregroundStyle(ColorTokens.subtleGrey)
                         if let degrees = compassManager.headingDegrees {
                             Text("\(compassManager.cardinalDirection) • \(Int(degrees.rounded()))°")
-                                .font(CockpitTypography.metricValue)
+                                .font(compact ? .headline.weight(.bold).monospacedDigit() : CockpitTypography.metricValue)
                                 .foregroundStyle(ColorTokens.coolWhite)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         } else {
                             Text(compassLabel)
-                                .font(CockpitTypography.cardTitle)
+                                .font(CockpitTypography.caption)
                                 .foregroundStyle(ColorTokens.subtleGrey)
+                                .lineLimit(1)
                         }
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(ColorTokens.subtleGrey)
                 }
+                .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .leading)
             }
         }
         .buttonStyle(.plain)

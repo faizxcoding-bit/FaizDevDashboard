@@ -104,6 +104,23 @@ public struct WeatherBundle: Equatable, Sendable {
     public let hourly: [HourlyWeatherPoint]
     public let daily: [DailyWeatherPoint]
     public let alerts: [WeatherAlertItem]
+    public let providerAttribution: String
+
+    public init(
+        location: WeatherLocationDescriptor,
+        current: CurrentWeatherData,
+        hourly: [HourlyWeatherPoint],
+        daily: [DailyWeatherPoint],
+        alerts: [WeatherAlertItem],
+        providerAttribution: String = "Powered by  Weather"
+    ) {
+        self.location = location
+        self.current = current
+        self.hourly = hourly
+        self.daily = daily
+        self.alerts = alerts
+        self.providerAttribution = providerAttribution
+    }
 }
 
 public enum WeatherLoadState: Equatable, Sendable {

@@ -261,7 +261,8 @@ public final class WeatherServiceManager: NSObject, ObservableObject {
                 current: currentData,
                 hourly: hourly,
                 daily: daily,
-                alerts: mappedAlerts
+                alerts: mappedAlerts,
+                providerAttribution: "Powered by  Weather"
             )
 
             lastFetchDate = .now
@@ -269,14 +270,17 @@ public final class WeatherServiceManager: NSObject, ObservableObject {
             loadState = .loaded(bundle)
             persistWidgetWeather(bundle: bundle)
         } catch {
-            let rawMessage = error.localizedDescription
-            let friendly: String
-            if rawMessage.localizedCaseInsensitiveContains("JWT") || rawMessage.localizedCaseInsensitiveContains("WeatherDaemon") || rawMessage.localizedCaseInsensitiveContains("entitlement") {
-                friendly = "WeatherKit requires an Apple Developer Program App ID with the WeatherKit capability enabled and properly signed in Xcode."
-            } else {
-                friendly = "WeatherKit unavailable: \(rawMessage)"
+            // If WeatherKit is unavailable (e.g., personal/free Apple ID build without WeatherKit entitlement),
+            // fetch real live meteorological data from Open-Meteo for the selected coordinates.
+            do {
+                let fallbackBundle = try await OpenMeteoWeatherClient.fetchWeather(for: targetDescriptor)
+                lastFetchDate = .now
+                lastFetchedLocationKey = locationKey
+                loadState = .loaded(fallbackBundle)
+                persistWidgetWeather(bundle: fallbackBundle)
+            } catch let fallbackError {
+                loadState = .unavailable(reason: "WeatherKit unavailable (\(error.localizedDescription)). Live fallback failed: \(fallbackError.localizedDescription)")
             }
-            loadState = .unavailable(reason: friendly)
         }
     }
 
@@ -321,4 +325,207 @@ extension WeatherServiceManager: MKLocalSearchCompleterDelegate {
             self?.isSearchingLocations = false
         }
     }
+}
+
+// MARK: - Open-Meteo Real Meteorological Fallback
+
+private enum OpenMeteoWeatherClient {
+    static func fetchWeather(for location: WeatherLocationDescriptor) async throws -> WeatherBundle {
+        var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")
+        components?.queryItems = [
+            URLQueryItem(name: "latitude", value: String(location.latitude)),
+            URLQueryItem(name: "longitude", value: String(location.longitude)),
+            URLQueryItem(name: "current", value: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m"),
+            URLQueryItem(name: "hourly", value: "temperature_2m,precipitation_probability,weather_code,wind_speed_10m"),
+            URLQueryItem(name: "daily", value: "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max"),
+            URLQueryItem(name: "wind_speed_unit", value: "ms"),
+            URLQueryItem(name: "timezone", value: "auto"),
+            URLQueryItem(name: "forecast_days", value: "7")
+        ]
+        guard let url = components?.url else {
+            throw URLError(.badURL)
+        }
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+
+        let dto = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
+        let tz = dto.timezone.flatMap(TimeZone.init(identifier:)) ?? .current
+
+        let isoMinuteFormatter = DateFormatter()
+        isoMinuteFormatter.locale = Locale(identifier: "en_US_POSIX")
+        isoMinuteFormatter.timeZone = tz
+        isoMinuteFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+
+        let dateOnlyFormatter = DateFormatter()
+        dateOnlyFormatter.locale = Locale(identifier: "en_US_POSIX")
+        dateOnlyFormatter.timeZone = tz
+        dateOnlyFormatter.dateFormat = "yyyy-MM-dd"
+
+        let isDay = (dto.current.is_day ?? 1) == 1
+        let currentInfo = mapWMOCode(dto.current.weather_code, isDay: isDay)
+
+        let now = Date.now
+        var hourlyPoints: [HourlyWeatherPoint] = []
+        if let times = dto.hourly?.time,
+           let temps = dto.hourly?.temperature_2m {
+            let probs = dto.hourly?.precipitation_probability ?? []
+            let codes = dto.hourly?.weather_code ?? []
+            let winds = dto.hourly?.wind_speed_10m ?? []
+
+            for idx in times.indices {
+                guard let date = isoMinuteFormatter.date(from: times[idx]),
+                      date >= now.addingTimeInterval(-3600) else { continue }
+                let code = idx < codes.count ? codes[idx] : dto.current.weather_code
+                let info = mapWMOCode(code, isDay: true)
+                let prob = idx < probs.count ? Double(probs[idx] ?? 0) / 100.0 : 0.0
+                let wind = idx < winds.count ? (winds[idx] ?? dto.current.wind_speed_10m) : dto.current.wind_speed_10m
+                hourlyPoints.append(
+                    HourlyWeatherPoint(
+                        id: date,
+                        date: date,
+                        temperatureCelsius: temps[idx],
+                        conditionDescription: info.description,
+                        symbolName: info.symbol,
+                        precipitationChance: prob,
+                        windSpeedMPS: wind
+                    )
+                )
+                if hourlyPoints.count >= 24 { break }
+            }
+        }
+
+        var dailyPoints: [DailyWeatherPoint] = []
+        var todaySunrise: Date?
+        var todaySunset: Date?
+        var todayUV: Int?
+        var todayPrecipChance: Double?
+
+        if let dates = dto.daily?.time,
+           let highs = dto.daily?.temperature_2m_max,
+           let lows = dto.daily?.temperature_2m_min {
+            let codes = dto.daily?.weather_code ?? []
+            let probs = dto.daily?.precipitation_probability_max ?? []
+            let sunrises = dto.daily?.sunrise ?? []
+            let sunsets = dto.daily?.sunset ?? []
+            let uvs = dto.daily?.uv_index_max ?? []
+
+            for idx in dates.indices {
+                guard let date = dateOnlyFormatter.date(from: dates[idx]),
+                      idx < highs.count,
+                      idx < lows.count else { continue }
+                let code = idx < codes.count ? codes[idx] : dto.current.weather_code
+                let info = mapWMOCode(code, isDay: true)
+                let prob = idx < probs.count ? Double(probs[idx] ?? 0) / 100.0 : 0.0
+                if idx == 0 {
+                    todaySunrise = idx < sunrises.count ? isoMinuteFormatter.date(from: sunrises[idx]) : nil
+                    todaySunset = idx < sunsets.count ? isoMinuteFormatter.date(from: sunsets[idx]) : nil
+                    if idx < uvs.count, let uv = uvs[idx] { todayUV = Int(uv.rounded()) }
+                    todayPrecipChance = hourlyPoints.first?.precipitationChance ?? prob
+                }
+                dailyPoints.append(
+                    DailyWeatherPoint(
+                        id: date,
+                        date: date,
+                        highTemperatureCelsius: highs[idx],
+                        lowTemperatureCelsius: lows[idx],
+                        conditionDescription: info.description,
+                        symbolName: info.symbol,
+                        precipitationChance: prob
+                    )
+                )
+            }
+        }
+
+        let currentData = CurrentWeatherData(
+            temperatureCelsius: dto.current.temperature_2m,
+            apparentTemperatureCelsius: dto.current.apparent_temperature ?? dto.current.temperature_2m,
+            conditionDescription: currentInfo.description,
+            symbolName: currentInfo.symbol,
+            humidity: (dto.current.relative_humidity_2m ?? 0) / 100.0,
+            windSpeedMPS: dto.current.wind_speed_10m,
+            windDirectionDegrees: dto.current.wind_direction_10m ?? 0,
+            windCompassAbbreviation: CompassMath.cardinalDirection(for: dto.current.wind_direction_10m ?? 0),
+            visibilityMeters: nil,
+            uvIndex: todayUV,
+            precipitationChance: todayPrecipChance,
+            sunrise: todaySunrise,
+            sunset: todaySunset,
+            updatedAt: now
+        )
+
+        return WeatherBundle(
+            location: location,
+            current: currentData,
+            hourly: hourlyPoints,
+            daily: dailyPoints,
+            alerts: [],
+            providerAttribution: "Powered by Open-Meteo (WeatherKit entitlement inactive)"
+        )
+    }
+
+    private static func mapWMOCode(_ code: Int, isDay: Bool) -> (description: String, symbol: String) {
+        switch code {
+        case 0:
+            return ("Clear Sky", isDay ? "sun.max.fill" : "moon.stars.fill")
+        case 1:
+            return ("Mainly Clear", isDay ? "sun.max.fill" : "moon.fill")
+        case 2:
+            return ("Partly Cloudy", isDay ? "cloud.sun.fill" : "cloud.moon.fill")
+        case 3:
+            return ("Overcast", "cloud.fill")
+        case 45, 48:
+            return ("Fog", "cloud.fog.fill")
+        case 51, 53, 55, 56, 57:
+            return ("Drizzle", "cloud.drizzle.fill")
+        case 61, 63, 66, 80, 81:
+            return ("Rain", "cloud.rain.fill")
+        case 65, 67, 82:
+            return ("Heavy Rain", "cloud.heavyrain.fill")
+        case 71, 73, 75, 77, 85, 86:
+            return ("Snow", "cloud.snow.fill")
+        case 95, 96, 99:
+            return ("Thunderstorm", "cloud.bolt.rain.fill")
+        default:
+            return ("Cloudy", "cloud.fill")
+        }
+    }
+}
+
+private struct OpenMeteoResponse: Decodable {
+    struct CurrentDTO: Decodable {
+        let temperature_2m: Double
+        let relative_humidity_2m: Double?
+        let apparent_temperature: Double?
+        let is_day: Int?
+        let weather_code: Int
+        let wind_speed_10m: Double
+        let wind_direction_10m: Double?
+    }
+
+    struct HourlyDTO: Decodable {
+        let time: [String]
+        let temperature_2m: [Double]
+        let precipitation_probability: [Int?]?
+        let weather_code: [Int]?
+        let wind_speed_10m: [Double?]?
+    }
+
+    struct DailyDTO: Decodable {
+        let time: [String]
+        let weather_code: [Int]?
+        let temperature_2m_max: [Double]
+        let temperature_2m_min: [Double]
+        let sunrise: [String]?
+        let sunset: [String]?
+        let precipitation_probability_max: [Int?]?
+        let uv_index_max: [Double?]?
+    }
+
+    let timezone: String?
+    let current: CurrentDTO
+    let hourly: HourlyDTO?
+    let daily: DailyDTO?
 }

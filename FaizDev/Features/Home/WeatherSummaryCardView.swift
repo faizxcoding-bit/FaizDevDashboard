@@ -4,27 +4,30 @@ import SwiftUI
 public struct WeatherSummaryCardView: View {
     @ObservedObject var weatherManager: WeatherServiceManager
     @ObservedObject var preferences: UserPreferences
+    let compact: Bool
     let onTap: () -> Void
 
     public init(
         weatherManager: WeatherServiceManager,
         preferences: UserPreferences,
+        compact: Bool = false,
         onTap: @escaping () -> Void
     ) {
         self.weatherManager = weatherManager
         self.preferences = preferences
+        self.compact = compact
         self.onTap = onTap
     }
 
     public var body: some View {
         Button(action: onTap) {
-            GlassCard(padding: 14) {
+            GlassCard(cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
                 switch weatherManager.loadState {
                 case .loaded(let bundle):
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: compact ? 6 : 10) {
                         HStack {
                             Label(bundle.location.name, systemImage: bundle.location.isCurrentLocation ? "location.fill" : "mappin.and.ellipse")
-                                .font(CockpitTypography.caption)
+                                .font(CockpitTypography.microLabel)
                                 .foregroundStyle(ColorTokens.cyanNeon)
                                 .lineLimit(1)
                             Spacer()
@@ -33,51 +36,65 @@ public struct WeatherSummaryCardView: View {
                                 .foregroundStyle(ColorTokens.subtleGrey)
                         }
 
-                        HStack(spacing: 12) {
+                        HStack(spacing: 8) {
                             Image(systemName: bundle.current.symbolName)
-                                .font(.system(size: 30))
+                                .font(.system(size: compact ? 22 : 30))
                                 .symbolRenderingMode(.multicolor)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 1) {
                                 Text(CockpitFormatter.formatTemperature(celsius: bundle.current.temperatureCelsius))
-                                    .font(CockpitTypography.metricValue)
+                                    .font(compact ? .title3.weight(.bold).monospacedDigit() : CockpitTypography.metricValue)
                                     .foregroundStyle(ColorTokens.coolWhite)
                                 Text(bundle.current.conditionDescription)
-                                    .font(CockpitTypography.caption)
+                                    .font(CockpitTypography.microLabel)
                                     .foregroundStyle(ColorTokens.subtleGrey)
                                     .lineLimit(1)
                             }
-                            Spacer()
+                            Spacer(minLength: 0)
                         }
 
-                        HStack(spacing: 12) {
-                            weatherMiniStat(
-                                icon: "drop.fill",
-                                text: bundle.current.precipitationChance.map { "\(Int(($0 * 100).rounded()))%" } ?? "--"
-                            )
-                            weatherMiniStat(
-                                icon: "humidity.fill",
-                                text: "\(Int((bundle.current.humidity * 100).rounded()))%"
-                            )
-                            weatherMiniStat(
-                                icon: "wind",
-                                text: CockpitFormatter.formatWindSpeed(metersPerSecond: bundle.current.windSpeedMPS, unit: preferences.speedUnit)
-                            )
+                        if !compact {
+                            HStack(spacing: 12) {
+                                weatherMiniStat(
+                                    icon: "drop.fill",
+                                    text: bundle.current.precipitationChance.map { "\(Int(($0 * 100).rounded()))%" } ?? "--"
+                                )
+                                weatherMiniStat(
+                                    icon: "humidity.fill",
+                                    text: "\(Int((bundle.current.humidity * 100).rounded()))%"
+                                )
+                                weatherMiniStat(
+                                    icon: "wind",
+                                    text: CockpitFormatter.formatWindSpeed(metersPerSecond: bundle.current.windSpeedMPS, unit: preferences.speedUnit)
+                                )
+                            }
+                        } else {
+                            HStack(spacing: 8) {
+                                weatherMiniStat(
+                                    icon: "drop.fill",
+                                    text: bundle.current.precipitationChance.map { "\(Int(($0 * 100).rounded()))%" } ?? "--"
+                                )
+                                weatherMiniStat(
+                                    icon: "wind",
+                                    text: CockpitFormatter.formatWindSpeed(metersPerSecond: bundle.current.windSpeedMPS, unit: preferences.speedUnit)
+                                )
+                            }
                         }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .topLeading)
                 case .loading:
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         ProgressView().tint(ColorTokens.cyanNeon)
-                        Text("Fetching live weather...")
+                        Text("Weather...")
                             .font(CockpitTypography.caption)
                             .foregroundStyle(ColorTokens.subtleGrey)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .leading)
                 case .permissionDenied:
-                    unavailableRow(title: "Weather Location Denied", subtitle: "Tap to configure location")
-                case .unavailable(let reason):
-                    unavailableRow(title: "Weather Unavailable", subtitle: reason)
+                    unavailableRow(title: "Weather Denied", subtitle: "Tap to setup")
+                case .unavailable:
+                    unavailableRow(title: "Weather Offline", subtitle: "Tap to retry")
                 case .idle:
-                    unavailableRow(title: "WeatherKit Ready", subtitle: "Waiting for location fix")
+                    unavailableRow(title: "Weather", subtitle: "Waiting GPS")
                 }
             }
         }
@@ -85,12 +102,12 @@ public struct WeatherSummaryCardView: View {
     }
 
     private func weatherMiniStat(icon: String, text: String) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             Image(systemName: icon)
                 .font(.caption2)
                 .foregroundStyle(ColorTokens.cyanNeon)
             Text(text)
-                .font(CockpitTypography.microLabel)
+                .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .foregroundStyle(ColorTokens.coolWhite)
                 .lineLimit(1)
         }
@@ -98,19 +115,21 @@ public struct WeatherSummaryCardView: View {
 
     private func unavailableRow(title: String, subtitle: String) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
-                Text(subtitle)
                     .font(CockpitTypography.caption)
+                    .foregroundStyle(ColorTokens.coolWhite)
+                    .lineLimit(1)
+                Text(subtitle)
+                    .font(CockpitTypography.microLabel)
                     .foregroundStyle(ColorTokens.subtleGrey)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
-            Spacer()
+            Spacer(minLength: 0)
             Image(systemName: "cloud.sun.fill")
-                .font(.title2)
+                .font(.title3)
                 .foregroundStyle(ColorTokens.subtleGrey)
         }
+        .frame(maxWidth: .infinity, maxHeight: compact ? .infinity : nil, alignment: .leading)
     }
 }

@@ -8,6 +8,7 @@ public struct VideoHomeView: View {
 
     @State private var quickSearch = ""
     @State private var navigateToSearch = false
+    @State private var navigateToSettings = false
     @State private var showCreatePlaylist = false
     @State private var confirmClearWatchHistory = false
 
@@ -40,6 +41,9 @@ public struct VideoHomeView: View {
             }
             .navigationDestination(isPresented: $navigateToSearch) {
                 YouTubeSearchView(initialQuery: quickSearch)
+            }
+            .navigationDestination(isPresented: $navigateToSettings) {
+                VideoSettingsView()
             }
             .sheet(isPresented: $showCreatePlaylist) {
                 CreatePlaylistSheet(playlistManager: playlistManager)
@@ -203,9 +207,12 @@ public struct VideoHomeView: View {
             if !youtubeService.isConfigured {
                 EmptyStateView(
                     title: "API Key Required for Featured & Search",
-                    message: "Configure YOUTUBE_API_KEY in Config/Secrets.xcconfig or set a backend proxy URL to load official YouTube videos.",
-                    systemImage: "key.fill"
-                )
+                    message: "Add your YouTube Data API v3 key securely in Video Settings (stored in Device Keychain) or via Config/Secrets.xcconfig.",
+                    systemImage: "key.fill",
+                    actionTitle: "Configure API Key"
+                ) {
+                    navigateToSettings = true
+                }
             } else if youtubeService.isLoadingFeatured {
                 LoadingStateView(message: "Loading featured videos...")
             } else if let error = youtubeService.featuredError {

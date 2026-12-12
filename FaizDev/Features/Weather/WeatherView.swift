@@ -43,7 +43,7 @@ public struct WeatherView: View {
                         metricsGrid(bundle.current)
                         hourlyForecastCard(bundle.hourly)
                         sevenDayForecastCard(bundle.daily)
-                        appleWeatherAttribution
+                        weatherAttribution(bundle.providerAttribution)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -266,9 +266,9 @@ public struct WeatherView: View {
         }
     }
 
-    private var appleWeatherAttribution: some View {
+    private func weatherAttribution(_ text: String) -> some View {
         HStack {
-            Text("Powered by  Weather")
+            Text(text)
                 .font(CockpitTypography.microLabel)
                 .foregroundStyle(ColorTokens.subtleGrey)
             Spacer()

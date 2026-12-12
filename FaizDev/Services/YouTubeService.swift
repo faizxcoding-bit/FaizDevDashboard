@@ -53,6 +53,11 @@ public final class YouTubeService: ObservableObject {
         APIConfiguration.isYouTubeConfigured
     }
 
+    public func refreshConfigurationState() async {
+        objectWillChange.send()
+        await loadFeaturedIfConfigured()
+    }
+
     public func loadFeaturedIfConfigured() async {
         guard isConfigured else {
             featuredVideos = []

@@ -3,25 +3,28 @@ import SwiftUI
 /// Live digital clock and localized date respecting 12h/24h preference and system timezone.
 public struct ClockDateCardView: View {
     @ObservedObject var preferences: UserPreferences
+    let compact: Bool
 
-    public init(preferences: UserPreferences) {
+    public init(preferences: UserPreferences, compact: Bool = false) {
         self.preferences = preferences
+        self.compact = compact
     }
 
     public var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            GlassCard(padding: 14) {
+            GlassCard(cornerRadius: compact ? 18 : MidnightTheme.cornerRadiusLarge, padding: compact ? 11 : 14) {
                 HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(formattedTime(context.date))
-                            .font(CockpitTypography.clockHero)
+                            .font(compact ? .system(size: 24, weight: .bold, design: .rounded).monospacedDigit() : CockpitTypography.clockHero)
                             .foregroundStyle(ColorTokens.coolWhite)
                         Text(formattedDate(context.date))
-                            .font(CockpitTypography.caption)
+                            .font(CockpitTypography.microLabel)
                             .foregroundStyle(ColorTokens.subtleGrey)
+                            .lineLimit(1)
                     }
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 4) {
+                    VStack(alignment: .trailing, spacing: 2) {
                         Text(TimeZone.current.abbreviation() ?? "LOCAL")
                             .font(CockpitTypography.microLabel)
                             .foregroundStyle(ColorTokens.cyanNeon)
@@ -54,7 +57,7 @@ public struct ClockDateCardView: View {
     private func formattedDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.timeZone = .current
-        formatter.dateFormat = "EEEE, d MMM yyyy"
+        formatter.dateFormat = "EEE, d MMM yyyy"
         return formatter.string(from: date)
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main Midnight Blue automotive digital cockpit Home screen supporting portrait and landscape layouts.
+/// Main Midnight Blue automotive digital cockpit Home screen fitted to fill the full screen in portrait and landscape.
 public struct HomeDashboardView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var preferences: UserPreferences
@@ -11,94 +11,96 @@ public struct HomeDashboardView: View {
     @EnvironmentObject private var compassManager: CompassManager
     @EnvironmentObject private var weatherManager: WeatherServiceManager
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-
     public init() {}
 
-    private var isLandscapeCompact: Bool {
-        verticalSizeClass == .compact || horizontalSizeClass == .regular
-    }
-
     public var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                ClockDateCardView(preferences: preferences)
+        GeometryReader { geo in
+            let isLandscape = geo.size.width > geo.size.height
 
-                if isLandscapeCompact {
-                    HStack(alignment: .top, spacing: 14) {
-                        VStack(spacing: 14) {
-                            SpeedometerClusterView(
-                                speedManager: speedManager,
-                                locationCoordinator: locationCoordinator,
-                                preferences: preferences,
-                                compact: false,
-                                onRequestPermission: { permissionManager.openSystemSettings() }
-                            )
-                            quickAccessCard
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        VStack(spacing: 14) {
-                            HStack(spacing: 14) {
-                                WeatherSummaryCardView(weatherManager: weatherManager, preferences: preferences) {
-                                    coordinator.selectedTab = .weather
-                                }
-                                CompassSummaryCardView(compassManager: compassManager) {
-                                    coordinator.showCompassModal = true
-                                }
-                            }
-                            TripSummaryCardView(tripManager: tripManager, preferences: preferences) {
-                                coordinator.selectedTab = .drive
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
+            if isLandscape {
+                HStack(spacing: 12) {
+                    VStack(spacing: 10) {
+                        ClockDateCardView(preferences: preferences, compact: true)
+                        SpeedometerClusterView(
+                            speedManager: speedManager,
+                            locationCoordinator: locationCoordinator,
+                            preferences: preferences,
+                            compact: true,
+                            expandVertically: true,
+                            onRequestPermission: { permissionManager.openSystemSettings() }
+                        )
+                        .frame(maxHeight: .infinity)
                     }
-                } else {
+                    .frame(width: geo.size.width * 0.44)
+
+                    VStack(spacing: 10) {
+                        HStack(spacing: 10) {
+                            WeatherSummaryCardView(weatherManager: weatherManager, preferences: preferences, compact: true) {
+                                coordinator.selectedTab = .weather
+                            }
+                            CompassSummaryCardView(compassManager: compassManager, compact: true) {
+                                coordinator.showCompassModal = true
+                            }
+                        }
+                        .frame(maxHeight: .infinity)
+
+                        TripSummaryCardView(tripManager: tripManager, preferences: preferences, compact: true) {
+                            coordinator.selectedTab = .drive
+                        }
+
+                        quickAccessStrip
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(width: geo.size.width, height: geo.size.height)
+            } else {
+                VStack(spacing: 10) {
+                    ClockDateCardView(preferences: preferences, compact: true)
+
                     SpeedometerClusterView(
                         speedManager: speedManager,
                         locationCoordinator: locationCoordinator,
                         preferences: preferences,
                         compact: false,
+                        expandVertically: true,
                         onRequestPermission: { permissionManager.openSystemSettings() }
                     )
+                    .frame(maxHeight: .infinity)
 
-                    HStack(spacing: 12) {
-                        WeatherSummaryCardView(weatherManager: weatherManager, preferences: preferences) {
+                    HStack(spacing: 10) {
+                        WeatherSummaryCardView(weatherManager: weatherManager, preferences: preferences, compact: true) {
                             coordinator.selectedTab = .weather
                         }
+                        CompassSummaryCardView(compassManager: compassManager, compact: true) {
+                            coordinator.showCompassModal = true
+                        }
                     }
+                    .frame(height: min(104, max(84, geo.size.height * 0.14)))
 
-                    CompassSummaryCardView(compassManager: compassManager) {
-                        coordinator.showCompassModal = true
-                    }
-
-                    TripSummaryCardView(tripManager: tripManager, preferences: preferences) {
+                    TripSummaryCardView(tripManager: tripManager, preferences: preferences, compact: true) {
                         coordinator.selectedTab = .drive
                     }
 
-                    quickAccessCard
+                    quickAccessStrip
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(width: geo.size.width, height: geo.size.height)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var quickAccessCard: some View {
-        GlassCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Quick Access")
-                    .font(CockpitTypography.cardTitle)
-                    .foregroundStyle(ColorTokens.coolWhite)
-
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 95), spacing: 10)], spacing: 10) {
-                    quickButton(title: "Drive", icon: "car.fill", tab: .drive)
-                    quickButton(title: "Weather", icon: "cloud.sun.fill", tab: .weather)
-                    quickButton(title: "Media", icon: "music.note.list", tab: .media)
-                    quickButton(title: "FaizDev Video", icon: "play.tv.fill", tab: .video)
-                    quickButton(title: "Settings", icon: "gearshape.fill", tab: .settings)
-                }
+    private var quickAccessStrip: some View {
+        GlassCard(cornerRadius: 18, padding: 8) {
+            HStack(spacing: 6) {
+                quickButton(title: "Drive", icon: "car.fill", tab: .drive)
+                quickButton(title: "Weather", icon: "cloud.sun.fill", tab: .weather)
+                quickButton(title: "Media", icon: "music.note.list", tab: .media)
+                quickButton(title: "Video", icon: "play.tv.fill", tab: .video)
+                quickButton(title: "Settings", icon: "gearshape.fill", tab: .settings)
             }
         }
     }
@@ -107,18 +109,18 @@ public struct HomeDashboardView: View {
         Button {
             coordinator.selectedTab = tab
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.title3.weight(.semibold))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(ColorTokens.cyanNeon)
                 Text(title)
-                    .font(CockpitTypography.microLabel)
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
                     .foregroundStyle(ColorTokens.coolWhite)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
+            .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: MidnightTheme.cornerRadiusSmall, style: .continuous)
                     .fill(ColorTokens.surfaceNavy.opacity(0.7))
